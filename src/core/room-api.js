@@ -82,15 +82,11 @@ export async function getRoomSnapshot(roomId, playerId, isHost = false) {
     selectedGames = gamesResult.data || []
     currentGame = selectedGames.find((game) => game.position === match.current_game_position) || selectedGames[0] || null
 
-    if (selectedGames.length) {
-      const matchGameIds = selectedGames.map((game) => game.id)
-      const resultsPromise = supabase.from('player_game_results')
-        .select('match_game_id, player_id, points, match_points, result_data')
-        .in('match_game_id', matchGameIds)
-      const [resultsResult] = await Promise.all([resultsPromise])
-      if (resultsResult.error) throw resultsResult.error
-      gameResults = resultsResult.data || []
-    }
+    const resultsPromise = selectedGames.length
+      ? supabase.from('player_game_results')
+          .select('match_game_id, player_id, points, match_points, result_data')
+          .in('match_game_id', selectedGames.map((game) => game.id))
+      : Promise.resolve({ data: [], error: null })
 
     if (currentGame) {
       const needsWords = !isHost && currentGame.game_key === 'draw-guess' &&
@@ -100,7 +96,8 @@ export async function getRoomSnapshot(roomId, playerId, isHost = false) {
         currentGame.phase_key === 'vote' &&
         (isHost || currentGame.public_state?.judge_player_id === playerId)
 
-      const [entriesResult, wordsResult, cardsResult] = await Promise.all([
+      const [resultsResult, entriesResult, wordsResult, cardsResult] = await Promise.all([
+        resultsPromise,
         supabase.from('game_entries')
           .select('id, match_game_id, round_no, player_id, entry_key, payload, card_token, is_revealed, submitted_at, updated_at')
           .eq('match_game_id', currentGame.id)
@@ -108,7 +105,9 @@ export async function getRoomSnapshot(roomId, playerId, isHost = false) {
         needsWords ? supabase.rpc('get_artist_draw_word_options', { p_match_game_id: currentGame.id }) : Promise.resolve({ data: [], error: null }),
         needsFunnyCards ? supabase.rpc('get_funny_vote_cards', { p_match_game_id: currentGame.id }) : Promise.resolve({ data: [], error: null })
       ])
+      if (resultsResult.error) throw resultsResult.error
       if (entriesResult.error) throw entriesResult.error
+      gameResults = resultsResult.data || []
       if (wordsResult.error) throw wordsResult.error
       if (cardsResult.error) throw cardsResult.error
       gameEntries = entriesResult.data || []
