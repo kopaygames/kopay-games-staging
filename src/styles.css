@@ -551,3 +551,11 @@ button:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shad
 .rules-start-card b{color:#e6ddff}
 .rules-start-card .rules-emphasis{margin-top:14px;padding:11px 13px;border-left:3px solid var(--purple);background:#8b5cf610;color:#d0c6e7}
 @media(max-width:650px){.rules-start-grid{grid-template-columns:1fr}.rules-start-card{padding:18px}.rules-start-card h3{font-size:19px}}
+
+
+/* Переключатель языка */
+.language-switcher{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative;z-index:8}
+.language-switcher span{font-size:9px;letter-spacing:.1em;font-weight:800;color:#9792aa}
+.language-switcher select{appearance:none;border:1px solid #ffffff24;background:#171321;color:#f5f3ff;border-radius:8px;padding:9px 30px 9px 11px;font:700 11px Manrope,system-ui,sans-serif;cursor:pointer;outline:none}
+.language-switcher select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8b5cf633}
+@media(max-width:650px){.topbar{padding:0 5vw;gap:8px}.language-switcher{gap:4px}.language-switcher span{display:none}.language-switcher select{padding:8px 7px;font-size:10px;max-width:122px}}
