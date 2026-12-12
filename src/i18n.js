@@ -45,7 +45,7 @@ const dictionaries = {
     'Снять готовность': 'Bereitschaft zurücknehmen', 'ВЫБИРАЙ ИГРЫ': 'SPIELE AUSWÄHLEN',
     'Отправить голос': 'Stimme abgeben', 'Выбери категорию': 'Kategorie wählen',
     'Отправить ответ': 'Antwort senden', 'Продолжить': 'Weiter', 'Пауза': 'Pause',
-    'Пропустить этап': 'Phase überspringen', 'Ведущий': '主持',
+    'Пропустить этап': 'Phase überspringen', 'Ведущий': 'Spielleiter',
     'ИГРОКОВ': 'SPIELER', 'ГОТОВЫ': 'BEREIT', 'КОД КОМНАТЫ': 'RAUMCODE',
     'КОД ДЛЯ ПОДКЛЮЧЕНИЯ': 'BEITRITTSCODE', 'ИМЯ ВЕДУЩЕГО': 'HOST-NAME',
     'ТВОЙ НИКНЕЙМ': 'DEIN SPITZNAME', 'МАКСИМУМ ИГРОКОВ': 'MAX. SPIELER',
