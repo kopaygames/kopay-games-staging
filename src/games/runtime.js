@@ -363,7 +363,7 @@ export function renderGameHost(snapshot) {
       '<h2>' + h(def.title) + '</h2><p>' + h(def.description) + '</p><button class="game-action-primary" data-game-action="start-game">Начать игру</button></div>'
   } else if (game.status === 'finished') {
     body = '<div class="game-finished-card"><span>ИГРА ЗАВЕРШЕНА</span><h2>' + h(def.title) + '</h2>' +
-      '<p>Результаты сохранены. MATCH POINTS начислены.</p><div class="game-final-scores">' + scoreRows(snapshot, scoresFor(snapshot)) + '</div>' +
+      '<p>Результаты сохранены. ОЧКИ МАТЧА начислены.</p><div class="game-final-scores">' + scoreRows(snapshot, scoresFor(snapshot)) + '</div>' +
       '<button class="game-action-primary" data-game-action="advance-match">Следующая игра матча</button></div>'
   } else {
     const renderer = {
