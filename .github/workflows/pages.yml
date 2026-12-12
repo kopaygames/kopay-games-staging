@@ -1,4 +1,4 @@
-name: Build and deploy KOPAY GAMES staging
+name: Build KOPAY GAMES staging
 
 on:
   push:
@@ -35,8 +35,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-    outputs:
-      build: success
+
   deploy:
     environment:
       name: github-pages
