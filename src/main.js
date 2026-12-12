@@ -258,11 +258,36 @@ function startRoomServices() {
   if (heartbeatTimer) window.clearInterval(heartbeatTimer)
   if (clockTimer) window.clearInterval(clockTimer)
 
-  stopWatchingRoom = watchRoom(roomSession.roomId, async function (event) {
-    // During drawing, don't replace a player's phone UI on every canvas
-    // stroke or another player's guess. The HOST still receives every drawing
-    // update so the large screen stays live; a guesser refreshes after their
-    // own guess, and every player refreshes on phase/pause changes.
+  let refreshTimer = null
+  let refreshInFlight = false
+  let refreshQueued = false
+
+  const queueRoomRefresh = function () {
+    if (refreshTimer) window.clearTimeout(refreshTimer)
+    refreshTimer = window.setTimeout(async function () {
+      refreshTimer = null
+      if (refreshInFlight) {
+        refreshQueued = true
+        return
+      }
+      refreshInFlight = true
+      try {
+        await refreshRoom()
+        renderRoom()
+      } catch (error) {
+        showToast(error.message || 'Не удалось обновить комнату.', 'error')
+      } finally {
+        refreshInFlight = false
+        if (refreshQueued) {
+          refreshQueued = false
+          queueRoomRefresh()
+        }
+      }
+    }, 90)
+  }
+
+  stopWatchingRoom = watchRoom(roomSession.roomId, function (event) {
+    // Coalesce bursts of realtime events into one snapshot refresh.
     const activeGame = roomSnapshot && roomSnapshot.currentGame
     const drawingPhase = roomSession && roomSession.role === 'player' &&
       activeGame && activeGame.game_key === 'draw-guess' &&
@@ -294,13 +319,7 @@ function startRoomServices() {
         (event.new?.public_state?.hint_text || null) === (activeGame.public_state?.hint_text || null)
       ) return
     }
-
-    try {
-      await refreshRoom()
-      renderRoom()
-    } catch (error) {
-      showToast(error.message || 'Не удалось обновить комнату.', 'error')
-    }
+    queueRoomRefresh()
   }, function (status) {
     const indicator = document.querySelector('.connection-state')
     if (!indicator) return
