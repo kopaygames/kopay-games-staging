@@ -24,6 +24,7 @@ import { getGameDefinition } from './catalog.js'
 
 const reactionSchedules = new Map()
 const drawHintTimers = new Map()
+const autoProgressLocks = new Set()
 import {
   FUNNY_CATEGORIES,
   DRAW_WORD_META,
@@ -216,7 +217,7 @@ function renderFunnyHost(snapshot) {
   const state = currentState(snapshot)
   const round = Number(state.round_no || 0)
   const judge = (snapshot.players || []).find((player) => player.id === state.judge_player_id)
-  const cards = snapshot.funnyVoteCards || state.vote_cards || []
+  const cards = (snapshot.funnyVoteCards || state.vote_cards || []).slice().sort((a,b) => String(a.token).localeCompare(String(b.token)))
   const answersCount = Number(state.answer_count || entriesFor(snapshot, round, 'answer').length)
   const cardsHtml = cards.map((card, index) =>
     '<div class="funny-answer-card"><span>' + String.fromCharCode(65 + index) + '</span><p>' + h(card.text) + '</p></div>'
@@ -377,8 +378,11 @@ export function renderGameHost(snapshot) {
     body = renderer ? renderer(snapshot) : '<div class="game-prompt-card"><h2>Игровой этап</h2></div>'
     const paused = Boolean(game.phase_paused_at)
     const hasTimedPhase = Boolean(game.phase_paused_at || (game.phase_started_at && game.phase_duration_seconds))
-    body += '<div class="game-host-controls"><button class="game-action-primary" data-game-action="' + h(action.action) + '" ' +
-      (action.disabled ? 'disabled' : '') + '>' + h(action.label) + '</button>' +
+    const autoPhase = ['category-selection','answer-writing','vote','word-selection','drawing-guessing','story','question','hero-choice','predictions','signal'].includes(game.phase_key);
+    body += '<div class="game-host-controls">' +
+      (autoPhase ? '<span class="game-auto-status"><i></i>ЭТАП ПЕРЕКЛЮЧИТСЯ АВТОМАТИЧЕСКИ</span>' :
+        '<button class="game-action-primary" data-game-action="' + h(action.action) + '" ' +
+        (action.disabled ? 'disabled' : '') + '>' + h(action.label) + '</button>') +
       (hasTimedPhase ? '<button class="game-action-secondary" data-game-action="' + (paused ? 'resume' : 'pause') + '">' +
       (paused ? 'Продолжить' : 'Пауза') + '</button>' : '') +
       '<button class="game-action-quiet" data-game-action="skip-stage">Пропустить этап</button></div>'
@@ -436,7 +440,7 @@ function renderPlayerFunny(snapshot, session, me) {
   }
   if (game.phase_key === 'vote') {
     if (!isJudge) return '<div class="game-player-wait"><h2>Судья выбирает победителя</h2><p>Карточки уже на большом экране. Сейчас узнаем автора самого смешного ответа.</p></div>'
-    const cards = (snapshot.funnyVoteCards || state.vote_cards || []).map((card,index) =>
+    const cards = (snapshot.funnyVoteCards || state.vote_cards || []).slice().sort((a,b) => String(a.token).localeCompare(String(b.token))).map((card,index) =>
       '<button class="funny-player-card" data-entry-choice="judge-vote" data-choice-field="card_token" data-choice-value="' + h(card.token) + '">' +
       '<span>' + String.fromCharCode(65+index) + '</span><p>' + h(card.text) + '</p></button>'
     ).join('')
@@ -1442,9 +1446,55 @@ async function bindReaction(root, context) {
     }
   })
 }
+function autoProgressAction(snapshot) {
+  const game = snapshot.currentGame;
+  if (!game || game.status !== 'active' || game.phase_paused_at) return null;
+  const state = currentState(snapshot);
+  const phase = game.phase_key;
+  const players = snapshot.players || [];
+  const round = Number(state.round_no || 0);
+  const entries = snapshot.gameEntries || [];
+  const count = (key) => entries.filter((entry) => entry.round_no === round && entry.entry_key === key).length;
+  const nonJudgeCount = Math.max(0, players.length - 1);
+  if (game.game_key === 'funny-answers') {
+    if (phase === 'category-selection' && state.category) return 'start-funny-answers';
+    if (phase === 'answer-writing' && nonJudgeCount > 0 && count('answer') >= nonJudgeCount) return 'prepare-funny-vote';
+    if (phase === 'vote' && count('judge-vote') >= 1) return 'reveal-round';
+  }
+  if (game.game_key === 'draw-guess') {
+    if (phase === 'word-selection' && state.word_ready) return 'start-drawing';
+    if (phase === 'drawing-guessing' && nonJudgeCount > 0 &&
+      entries.filter((entry) => entry.round_no === round && entry.entry_key === 'guess' && entry.payload?.is_correct).length >= nonJudgeCount) return 'reveal-round';
+  }
+  if (game.game_key === 'bluff-master') {
+    if (phase === 'story' && state.story_submitted) return 'start-bluff-vote';
+    if (phase === 'vote' && nonJudgeCount > 0 && count('ballot') >= nonJudgeCount) return 'reveal-round';
+  }
+  if (game.game_key === 'quiz-chaos' && phase === 'question' && players.length > 0 && count('quiz-answer') >= players.length) return 'reveal-round';
+  if (game.game_key === 'what-would-you-do') {
+    if (phase === 'hero-choice' && state.hero_choice_submitted) return 'start-predictions';
+    if (phase === 'predictions' && nonJudgeCount > 0 && count('prediction') >= nonJudgeCount) return 'reveal-round';
+  }
+  if (game.game_key === 'reaction-battle' && phase === 'signal' && players.length > 0 && count('reaction-result') >= players.length) return 'reveal-round';
+  return null;
+}
+
 export function bindGameRuntime(root, context) {
   if (!root || !context.snapshot.currentGame) return
   restoreDrafts(root, context)
+  if (context.session.role === 'host') {
+    const autoAction = autoProgressAction(context.snapshot);
+    const game = context.snapshot.currentGame;
+    const autoKey = game ? [game.id,game.phase_key,currentRound(context.snapshot)].join(':') : '';
+    if (autoAction && autoKey && !autoProgressLocks.has(autoKey)) {
+      autoProgressLocks.add(autoKey);
+      Promise.resolve().then(() => runHostAction(autoAction,context.snapshot,context.session,context.onRefresh,context.onToast))
+        .catch((error) => {
+          autoProgressLocks.delete(autoKey);
+          if (context.onToast) context.onToast(error.message || 'Не удалось автоматически перейти к следующему этапу.','error');
+        });
+    }
+  }
   root.querySelectorAll('[data-game-action]').forEach((button) => {
     button.addEventListener('click',async () => {
       const action = button.getAttribute('data-game-action')
