@@ -93,7 +93,7 @@ function renderHome() {
     return '<article class="game-card ' + game.color + '">' +
       '<div class="card-top"><span>' + game.n + ' / ' + game.type + '</span><span class="game-icon">' + game.icon + '</span></div>' +
       '<h3>' + game.title + '</h3><p>' + game.desc + '</p>' +
-      '<div class="card-bottom"><span>ВХОДИТ В KOPAY GAMES</span><span>↗</span></div></article>'
+      '<div class="card-bottom"><span>ЧАСТЬ KOPAY GAMES</span><span>↗</span></div></article>'
   }).join('')
 
   app.innerHTML =
@@ -109,7 +109,7 @@ function renderHome() {
     '<div class="orb orb-one"></div><div class="orb orb-two"></div></section>' +
     '<section class="games-section"><div class="section-head"><div><div class="eyebrow">МИР ИГР</div><h2>ВЫБИРАЙ СВОЙ <span>ХАОС.</span></h2></div>' +
     '<div class="section-count">01—06 <span>/ ИГР</span></div></div><div class="game-grid">' + cards + '</div></section>' +
-    '<section class="rules-book" id="rules"><div class="rules-book-head"><div><div class="eyebrow">ПРАВИЛА ДЛЯ ИГРОКОВ</div><h2>ПРАВИЛА <span>ИГРЫ.</span></h2><p>Открой нужную главу, чтобы узнать цель, порядок раунда и что делать игрокам.</p></div><div class="rules-book-stamp">K / G<br/>RULEBOOK<br/>2026</div></div>' +
+    '<section class="rules-book" id="rules"><div class="rules-book-head"><div><div class="eyebrow">ПРАВИЛА ДЛЯ ИГРОКОВ</div><h2>ПРАВИЛА <span>ИГРЫ.</span></h2><p>Открой нужную главу, чтобы узнать цель, порядок раунда и что делать игрокам.</p></div><div class="rules-book-stamp">K / G<br/>ПРАВИЛА<br/>2026</div></div>' +
     '<div class="rules-start-grid">' +
     '<article class="rules-start-card rules-start-main"><span class="rules-step">01 / СТАРТ</span><h3>Как начать игру?</h3><ol><li>Откройте KOPAY GAMES на большом экране — компьютере, ноутбуке или телевизоре с браузером.</li><li>Нажмите «Стать HOST» и создайте комнату: укажите имя ведущего, количество игроков и возрастной режим.</li><li>После создания появится код комнаты. Покажите его друзьям или отправьте им.</li><li>Каждый друг открывает сайт на своём телефоне, нажимает «Войти как игрок», вводит код и своё имя.</li><li>Когда все подключились, участники отмечают готовность. HOST запускает матч.</li></ol></article>' +
     '<article class="rules-start-card"><span class="rules-step">02 / РОЛИ</span><h3>Кто такой HOST?</h3><p><b>HOST — это ведущий комнаты.</b> Он создаёт комнату, приглашает друзей и управляет ходом вечера с большого экрана.</p><ul><li>Следит за подключением игроков.</li><li>Запускает матч и переключает игровые этапы.</li><li>Показывает задания, ответы и результаты.</li><li>Может поставить этап на паузу или пропустить его, если это предусмотрено экраном.</li></ul><p class="rules-emphasis">HOST не занимает игровое место и сам не участвует в мини-играх. Для игры ему нужен отдельный участник.</p></article>' +
@@ -399,7 +399,7 @@ function renderPlayerCards(players, currentPlayerId) {
 
 function buildTimingEditor(settings) {
   const durations = settings.game_durations || DEFAULT_SETTINGS.game_durations
-  return '<section class="host-panel timing-panel"><div class="panel-heading"><div><div class="eyebrow">MATCH CONTROL</div><h2>ДЛИТЕЛЬНОСТЬ ИГР</h2></div><span class="settings-mark">⚙</span></div>' +
+  return '<section class="host-panel timing-panel"><div class="panel-heading"><div><div class="eyebrow">УПРАВЛЕНИЕ МАТЧЕМ</div><h2>ДЛИТЕЛЬНОСТЬ ИГР</h2></div><span class="settings-mark">⚙</span></div>' +
     '<p class="panel-description">Настрой время каждого этапа до начала матча. Выбранные значения сохранятся для всех игроков.</p>' +
     '<div class="timing-grid">' + games.map(function (game) {
       const fields = timingFields.filter(function (field) { return field.game === game.key })
@@ -477,7 +477,7 @@ function renderHostRoom() {
   if (room.status === 'closed') {
     stagePanel = '<section class="host-panel"><div class="eyebrow">КОМНАТА ЗАКРЫТА</div><h2>КОМНАТА ЗАКРЫТА</h2><p>Комната завершена. Можешь вернуться на главную.</p></section>'
   } else if (match && match.status === 'voting') {
-    stagePanel = '<section class="host-panel"><div class="eyebrow">LIVE VOTING</div><h2>ГОЛОСОВАНИЕ ИГРОКОВ</h2><p class="panel-description">Ты не голосуешь — только наблюдаешь за выбором игроков и управляешь переходом дальше.</p>' +
+    stagePanel = '<section class="host-panel"><div class="eyebrow">ТЕКУЩЕЕ ГОЛОСОВАНИЕ</div><h2>ГОЛОСОВАНИЕ ИГРОКОВ</h2><p class="panel-description">Ты не голосуешь — только наблюдаешь за выбором игроков и управляешь переходом дальше.</p>' +
       renderVoteSummary() + '<button class="primary host-main-action" id="finalize-votes" ' + (votingFinished ? '' : 'disabled') + '>Подвести итоги и выбрать 5 игр <span>↗</span></button>' +
       '<div class="ready-hint">' + (votingFinished ? 'Все игроки проголосовали.' : 'Ожидаем голоса всех подключённых игроков.') + '</div></section>'
   } else if (match && match.status === 'finished') {
@@ -489,7 +489,7 @@ function renderHostRoom() {
       return Number(totals[b.id] || 0) - Number(totals[a.id] || 0)
     })
     stagePanel = '<section class="host-panel match-finished-panel"><div class="eyebrow">МАТЧ ЗАВЕРШЁН</div><h2>МАТЧ ЗАВЕРШЁН!</h2>' +
-      '<p class="panel-description">Все пять игр сыграны. Итоговый рейтинг участников по MATCH POINTS:</p>' +
+      '<p class="panel-description">Все пять игр сыграны. Итоговый рейтинг участников по ОЧКИ МАТЧА:</p>' +
       '<div class="game-final-scores">' + ranking.map(function (player,index) {
         return '<div class="game-score-row"><span class="game-score-rank">' + String(index+1).padStart(2,'0') +
           '</span><strong>' + escapeHtml(player.nickname) + '</strong><b>' + Number(totals[player.id] || 0) + ' MP</b></div>'
@@ -616,7 +616,7 @@ function renderPlayerRoom() {
   let panel = ''
   const ageBlocked = room.settings?.content_mode === '18plus' && !me.age_confirmed
   if (ageBlocked) {
-    panel = '<section class="lobby-panel age-gate-panel"><div class="eyebrow">18+ CONTENT</div><h2>ПОДТВЕРДИ ВОЗРАСТ</h2>' +
+    panel = '<section class="lobby-panel age-gate-panel"><div class="eyebrow">КОНТЕНТ 18+</div><h2>ПОДТВЕРДИ ВОЗРАСТ</h2>' +
       '<p>Эта комната содержит взрослые шутки, сексуальные намёки и провокационные темы. Чтобы продолжить, подтверди, что тебе исполнилось 18 лет.</p>' +
       '<label class="checkbox-field"><input type="checkbox" id="age-gate-confirm" /><span>Мне исполнилось 18 лет</span></label>' +
       '<button class="primary" id="age-gate-continue" disabled>Продолжить</button></section>'
@@ -655,7 +655,7 @@ function renderPlayerRoom() {
   app.innerHTML =
     '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
     '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">ИГРОК</span></div></header>' +
-    '<main class="room-main player-main"><div class="room-heading"><div><div class="eyebrow">YOUR ПУЛЬТ ИГРОКА</div><h1>ТВОЯ <span>КОМАНДА.</span></h1></div>' +
+    '<main class="room-main player-main"><div class="room-heading"><div><div class="eyebrow">ТВОЙ ИГРОВОЙ ПУЛЬТ</div><h1>ТВОЯ <span>КОМАНДА.</span></h1></div>' +
     '<button class="text-button" id="leave-room">ВЫЙТИ</button></div>' +
     '<section class="host-presence"><div class="host-avatar">K</div><div><strong>HOST · ' + escapeHtml(room.host_nickname || 'Ведущий') + '</strong><small>БОЛЬШОЙ ЭКРАН · ' + (hostSeen ? 'В СЕТИ' : 'ПЕРЕПОДКЛЮЧАЕТСЯ') + '</small></div><span class="host-presence-dot ' + (hostSeen ? 'online' : '') + '"></span></section>' +
     '<section class="room-code-panel player-room-code"><div><div class="eyebrow">КОД КОМНАТЫ</div><div class="room-code">' + escapeHtml(room.code) + '</div></div>' +
