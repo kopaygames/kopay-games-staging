@@ -536,3 +536,18 @@ button:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shad
 .rule-tip b{color:#d8ccff}
 .rules-footer-note{max-width:1000px;margin-top:23px;color:#625b72;font-size:8px;font-weight:800;letter-spacing:.16em}
 @media(max-width:600px){.rules-book{padding:60px 5vw 65px}.rules-book-head{align-items:flex-start}.rules-book-stamp{width:72px;height:72px;font-size:7px}.rules-book-head p{font-size:12px}.rules-intro{padding:17px}.rule-chapter summary{gap:11px;padding:15px}.rule-number{width:32px;height:32px}.rule-chapter summary strong{font-size:13px}.rule-chapter summary small{font-size:7px;letter-spacing:.06em}.rule-body{padding:0 16px 19px 58px}.rule-body li{font-size:11px}}
+
+
+/* Rulebook: getting started and roles */
+.rules-start-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;max-width:1000px;margin:0 0 18px}
+.rules-start-card{padding:23px;border:1px solid #ffffff18;background:linear-gradient(145deg,#191629,#11101b)}
+.rules-start-main{border-color:#8b5cf666;background:linear-gradient(145deg,#211a37,#13111f)}
+.rules-step{display:block;color:var(--cyan);font-size:9px;font-weight:900;letter-spacing:.16em}
+.rules-start-card h3{margin:11px 0 12px;font-size:21px;letter-spacing:-.05em}
+.rules-start-card p,.rules-start-card li{color:#aaa4b9;font-size:11px;line-height:1.85}
+.rules-start-card p{margin:8px 0}
+.rules-start-card ol,.rules-start-card ul{margin:9px 0 0;padding-left:19px}
+.rules-start-card li{padding:3px 0 3px 3px}
+.rules-start-card b{color:#e6ddff}
+.rules-start-card .rules-emphasis{margin-top:14px;padding:11px 13px;border-left:3px solid var(--purple);background:#8b5cf610;color:#d0c6e7}
+@media(max-width:650px){.rules-start-grid{grid-template-columns:1fr}.rules-start-card{padding:18px}.rules-start-card h3{font-size:19px}}
