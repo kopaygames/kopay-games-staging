@@ -513,6 +513,31 @@ function renderHostRoom() {
     ? buildTimingEditor(settings)
     : '<section class="host-panel locked-settings"><div class="eyebrow">НАСТРОЙКИ МАТЧА</div><h2>НАСТРОЙКИ ЗАФИКСИРОВАНЫ</h2><p class="panel-description">Продолжительность игр сохранена в текущем матче. Изменения будут доступны перед следующей игрой.</p></section>'
 
+  const immersiveGame = match && match.status === 'in_progress' && roomSnapshot.currentGame;
+  if (immersiveGame) {
+    app.innerHTML = '<main class="host-immersive ' + escapeHtml(roomSnapshot.currentGame.game_key) + '">' +
+      '<div class="host-game-hud"><div class="host-game-brand"><span class="brand-mark">K</span><strong>KOPAY GAMES</strong><small>· ' + escapeHtml(room.code) + '</small></div>' +
+      '<div class="host-game-players">' + connected.map(function(player,index) { return '<span class="host-game-player"><i>' + (index+1) + '</i>' + escapeHtml(player.nickname) + '</span>'; }).join('') + '</div>' +
+      '<div class="host-game-actions"><button class="host-fullscreen-button" id="toggle-host-fullscreen">⛶ Во весь экран</button><button class="host-close-button" id="close-room">Закрыть</button></div></div>' +
+      '<div class="host-immersive-stage">' + stagePanel + '</div>' +
+      '<div class="host-immersive-footer"><span>КОД КОМНАТЫ · ' + escapeHtml(room.code) + '</span><span>' + connected.length + ' ИГРОКОВ · HOST</span></div></main>';
+    document.querySelector('#close-room').addEventListener('click', handleLeaveRoom);
+    document.querySelector('#toggle-host-fullscreen').addEventListener('click', async function() {
+      try {
+        if (!document.fullscreenElement) await app.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (error) { showToast('Не удалось включить полноэкранный режим.','error'); }
+    });
+    bindGameRuntime(app, {
+      snapshot: roomSnapshot,
+      session: roomSession,
+      onRefresh: async function () { await refreshRoom(); renderRoom(); return roomSnapshot; },
+      onToast: showToast
+    });
+    updateVisibleClock();
+    return;
+  }
+
   app.innerHTML =
     '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
     '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">ЭКРАН ВЕДУЩЕГО</span></div></header>' +
