@@ -97,17 +97,17 @@ function renderHome() {
   app.innerHTML =
     '<div class="noise"></div>' +
     '<header class="topbar"><a class="brand" href="#" aria-label="KOPAY GAMES"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
-    '<div class="top-meta"><span class="live-dot"></span> PARTY PLATFORM <span class="version">V0.3</span></div></header>' +
-    '<main><section class="hero"><div class="eyebrow"><span></span> YOUR GAME NIGHT STARTS HERE</div>' +
+    '<div class="top-meta"><span class="live-dot"></span> ПЛАТФОРМА ДЛЯ ВЕЧЕРИНОК <span class="version">V0.3</span></div></header>' +
+    '<main><section class="hero"><div class="eyebrow"><span></span> ТВОЙ ИГРОВОЙ ВЕЧЕР НАЧИНАЕТСЯ ЗДЕСЬ</div>' +
     '<h1>ИГРАЙ<br/><span>ВМЕСТЕ.</span></h1>' +
     '<p class="hero-copy">Один большой экран. До четырёх игроков. Шесть способов<br class="desktop"/> проверить вашу дружбу.</p>' +
     '<div class="hero-actions"><button class="primary" id="create-room">Стать HOST <span>↗</span></button>' +
     '<button class="secondary" id="join-room">Войти как игрок</button></div>' +
-    '<div class="hero-foot"><span>01 HOST SCREEN</span><span>02 — 04 PLAYERS</span><span>6 ORIGINAL GAMES</span></div>' +
+    '<div class="hero-foot"><span>01 ЭКРАН ВЕДУЩЕГО</span><span>02 — 04 ИГРОКА</span><span>6 АВТОРСКИХ ИГР</span></div>' +
     '<div class="orb orb-one"></div><div class="orb orb-two"></div></section>' +
-    '<section class="games-section"><div class="section-head"><div><div class="eyebrow">THE PLAYGROUND</div><h2>ВЫБИРАЙ СВОЙ <span>ХАОС.</span></h2></div>' +
-    '<div class="section-count">01—06 <span>/ GAMES</span></div></div><div class="game-grid">' + cards + '</div></section>' +
-    '<section class="rules-book" id="rules"><div class="rules-book-head"><div><div class="eyebrow">THE PLAYER\'S GUIDE</div><h2>ПРАВИЛА <span>ИГРЫ.</span></h2><p>Открой нужную главу, чтобы узнать цель, порядок раунда и что делать игрокам.</p></div><div class="rules-book-stamp">K / G<br/>RULEBOOK<br/>2026</div></div>' +
+    '<section class="games-section"><div class="section-head"><div><div class="eyebrow">МИР ИГР</div><h2>ВЫБИРАЙ СВОЙ <span>ХАОС.</span></h2></div>' +
+    '<div class="section-count">01—06 <span>/ ИГР</span></div></div><div class="game-grid">' + cards + '</div></section>' +
+    '<section class="rules-book" id="rules"><div class="rules-book-head"><div><div class="eyebrow">ПРАВИЛА ДЛЯ ИГРОКОВ</div><h2>ПРАВИЛА <span>ИГРЫ.</span></h2><p>Открой нужную главу, чтобы узнать цель, порядок раунда и что делать игрокам.</p></div><div class="rules-book-stamp">K / G<br/>RULEBOOK<br/>2026</div></div>' +
     '<div class="rules-start-grid">' +
     '<article class="rules-start-card rules-start-main"><span class="rules-step">01 / СТАРТ</span><h3>Как начать игру?</h3><ol><li>Откройте KOPAY GAMES на большом экране — компьютере, ноутбуке или телевизоре с браузером.</li><li>Нажмите «Стать HOST» и создайте комнату: укажите имя ведущего, количество игроков и возрастной режим.</li><li>После создания появится код комнаты. Покажите его друзьям или отправьте им.</li><li>Каждый друг открывает сайт на своём телефоне, нажимает «Войти как игрок», вводит код и своё имя.</li><li>Когда все подключились, участники отмечают готовность. HOST запускает матч.</li></ol></article>' +
     '<article class="rules-start-card"><span class="rules-step">02 / РОЛИ</span><h3>Кто такой HOST?</h3><p><b>HOST — это ведущий комнаты.</b> Он создаёт комнату, приглашает друзей и управляет ходом вечера с большого экрана.</p><ul><li>Следит за подключением игроков.</li><li>Запускает матч и переключает игровые этапы.</li><li>Показывает задания, ответы и результаты.</li><li>Может поставить этап на паузу или пропустить его, если это предусмотрено экраном.</li></ul><p class="rules-emphasis">HOST не занимает игровое место и сам не участвует в мини-играх. Для игры ему нужен отдельный участник.</p></article>' +
@@ -123,7 +123,7 @@ function renderHome() {
     '<details class="rule-chapter"><summary><span class="rule-number">05</span><span><strong>Что бы ты сделал?</strong><small>Выбор · психология · угадывание друзей</small></span><b>+</b></summary><div class="rule-body"><p class="rule-lead">Узнай, насколько хорошо компания понимает выбор друг друга.</p><ol><li>В раунде выбирается главный герой ситуации.</li><li>Герой читает ситуацию и выбирает вариант, который ближе всего к его решению.</li><li>После этого остальные игроки предсказывают, какой вариант выбрал герой.</li><li>HOST раскрывает выбор и результаты предсказаний.</li><li>Начинается следующий раунд.</li></ol><div class="rule-tip"><b>Совет:</b> выбирайте честно, а остальные — думайте не о том, как поступили бы вы, а о том, как поступил бы ваш друг.</div></div></details>' +
     '<details class="rule-chapter"><summary><span class="rule-number">06</span><span><strong>Битва реакции</strong><small>Внимание · выдержка · скорость</small></span><b>+</b></summary><div class="rule-body"><p class="rule-lead">Проверь, кто быстрее реагирует на правильный сигнал и не попадается на ложный.</p><ol><li>HOST запускает раунд испытания.</li><li>Игроки следят за сигналами на своих телефонах.</li><li>Нажимать нужно только тогда, когда появляется нужный сигнал.</li><li>Не реагируйте на ложные сигналы — поспешность может стоить результата.</li><li>После завершения раунда HOST показывает результаты и запускает следующий.</li></ol><div class="rule-tip"><b>Совет:</b> держите палец наготове, но не нажимайте заранее.</div></div></details>' +
     '</div><div class="rules-footer-note">ПРАВИЛА МОГУТ ДОПОЛНЯТЬСЯ ПО МЕРЕ РАЗВИТИЯ ИГРЫ · KOPAY GAMES</div></section>' +
-    '<footer><span class="brand-mini">KOPAY <i>GAMES</i></span><span>MADE FOR GAME NIGHTS.</span><span>© 2026 KOPAY STUDIO</span></footer></main>'
+    '<footer><span class="brand-mini">KOPAY <i>GAMES</i></span><span>СОЗДАНО ДЛЯ ИГРОВЫХ ВЕЧЕРОВ.</span><span>© 2026 KOPAY STUDIO</span></footer></main>'
 
   document.querySelector('#create-room').addEventListener('click', function () { openRoomModal('host') })
   document.querySelector('#join-room').addEventListener('click', function () { openRoomModal('player') })
@@ -141,7 +141,7 @@ function openRoomModal(mode) {
   app.insertAdjacentHTML('beforeend',
     '<div class="modal" id="room-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
     '<form class="modal-box room-form" id="room-form"><button class="close" type="button" id="close-modal" aria-label="Закрыть">×</button>' +
-    '<div class="eyebrow">' + (isHost ? 'HOST SCREEN' : 'PLAYER CONTROLLER') + '</div>' +
+    '<div class="eyebrow">' + (isHost ? 'ЭКРАН ВЕДУЩЕГО' : 'ПУЛЬТ ИГРОКА') + '</div>' +
     '<h2 id="modal-title">' + (isHost ? 'СОЗДАТЬ КОМНАТУ' : 'ВОЙТИ В КОМНАТУ') + '</h2>' +
     '<p>' + (isHost ? 'Ты будешь ведущим. Игровые места останутся друзьям.' : 'Введи код комнаты, который показывает HOST.') + '</p>' +
     '<label class="field-label">' + (isHost ? 'ИМЯ ВЕДУЩЕГО' : 'ТВОЙ НИКНЕЙМ') +
@@ -473,7 +473,7 @@ function renderHostRoom() {
 
   let stagePanel = ''
   if (room.status === 'closed') {
-    stagePanel = '<section class="host-panel"><div class="eyebrow">ROOM CLOSED</div><h2>КОМНАТА ЗАКРЫТА</h2><p>Комната завершена. Можешь вернуться на главную.</p></section>'
+    stagePanel = '<section class="host-panel"><div class="eyebrow">КОМНАТА ЗАКРЫТА</div><h2>КОМНАТА ЗАКРЫТА</h2><p>Комната завершена. Можешь вернуться на главную.</p></section>'
   } else if (match && match.status === 'voting') {
     stagePanel = '<section class="host-panel"><div class="eyebrow">LIVE VOTING</div><h2>ГОЛОСОВАНИЕ ИГРОКОВ</h2><p class="panel-description">Ты не голосуешь — только наблюдаешь за выбором игроков и управляешь переходом дальше.</p>' +
       renderVoteSummary() + '<button class="primary host-main-action" id="finalize-votes" ' + (votingFinished ? '' : 'disabled') + '>Подвести итоги и выбрать 5 игр <span>↗</span></button>' +
@@ -486,7 +486,7 @@ function renderHostRoom() {
     const ranking = players.slice().sort(function (a,b) {
       return Number(totals[b.id] || 0) - Number(totals[a.id] || 0)
     })
-    stagePanel = '<section class="host-panel match-finished-panel"><div class="eyebrow">MATCH COMPLETE</div><h2>МАТЧ ЗАВЕРШЁН!</h2>' +
+    stagePanel = '<section class="host-panel match-finished-panel"><div class="eyebrow">МАТЧ ЗАВЕРШЁН</div><h2>МАТЧ ЗАВЕРШЁН!</h2>' +
       '<p class="panel-description">Все пять игр сыграны. Итоговый рейтинг участников по MATCH POINTS:</p>' +
       '<div class="game-final-scores">' + ranking.map(function (player,index) {
         return '<div class="game-score-row"><span class="game-score-rank">' + String(index+1).padStart(2,'0') +
@@ -495,11 +495,11 @@ function renderHostRoom() {
   } else if (match && match.status === 'in_progress' && roomSnapshot.currentGame) {
     stagePanel = renderGameHost(roomSnapshot)
   } else if (match && match.status === 'in_progress') {
-    stagePanel = '<section class="host-panel"><div class="eyebrow">MATCH LINE-UP</div><h2>ПРОГРАММА МАТЧА</h2>' +
+    stagePanel = '<section class="host-panel"><div class="eyebrow">ПРОГРАММА МАТЧА</div><h2>ПРОГРАММА МАТЧА</h2>' +
       '<p class="panel-description">Игры выбраны. Ожидаем игровую сцену.</p>' +
       '<div class="selected-game-list">' + renderSelectedGames() + '</div></section>'
   } else {
-    stagePanel = '<section class="host-panel host-waiting"><div class="eyebrow">HOST CONTROL ROOM</div><h2>ТЫ — ВЕДУЩИЙ</h2>' +
+    stagePanel = '<section class="host-panel host-waiting"><div class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ ВЕДУЩЕГО</div><h2>ТЫ — ВЕДУЩИЙ</h2>' +
       '<p class="panel-description">Этот экран предназначен для телевизора или компьютера. Игроки подключаются со своих телефонов по коду комнаты.</p>' +
       '<div class="host-stats"><div><strong>' + connected.length + '<small>/' + room.max_players + '</small></strong><span>ИГРОКОВ В СЕТИ</span></div>' +
       '<div><strong>' + players.filter(function (player) { return player.is_ready }).length + '<small>/' + players.length + '</small></strong><span>ГОТОВЫ</span></div></div>' +
@@ -509,20 +509,20 @@ function renderHostRoom() {
 
   const showSettings = room.status === 'lobby'
     ? buildTimingEditor(settings)
-    : '<section class="host-panel locked-settings"><div class="eyebrow">MATCH SETTINGS</div><h2>НАСТРОЙКИ ЗАФИКСИРОВАНЫ</h2><p class="panel-description">Продолжительность игр сохранена в текущем матче. Изменения будут доступны перед следующей игрой.</p></section>'
+    : '<section class="host-panel locked-settings"><div class="eyebrow">НАСТРОЙКИ МАТЧА</div><h2>НАСТРОЙКИ ЗАФИКСИРОВАНЫ</h2><p class="panel-description">Продолжительность игр сохранена в текущем матче. Изменения будут доступны перед следующей игрой.</p></section>'
 
   app.innerHTML =
     '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
-    '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">HOST SCREEN</span></div></header>' +
-    '<main class="host-main"><div class="host-heading"><div><div class="eyebrow">THE BIG SCREEN · HOST MODE</div><h1>ИГРАЙТЕ. <span>Я ВЕДУ.</span></h1></div>' +
+    '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">ЭКРАН ВЕДУЩЕГО</span></div></header>' +
+    '<main class="host-main"><div class="host-heading"><div><div class="eyebrow">БОЛЬШОЙ ЭКРАН · РЕЖИМ ВЕДУЩЕГО</div><h1>ИГРАЙТЕ. <span>Я ВЕДУ.</span></h1></div>' +
     '<button class="text-button" id="close-room">ЗАКРЫТЬ КОМНАТУ</button></div>' +
     '<section class="host-room-code"><div><div class="eyebrow">КОД ДЛЯ ПОДКЛЮЧЕНИЯ</div><div class="host-code">' + escapeHtml(room.code) + '</div>' +
     '<div class="host-room-caption">Ведущий: ' + escapeHtml(room.host_nickname || roomSession.nickname || 'HOST') + ' · Поделись кодом с друзьями</div></div>' +
     '<div class="host-capacity"><strong>' + players.length + '<small> / ' + room.max_players + '</small></strong><span>ИГРОКОВ</span><button class="secondary copy-code" id="copy-code">Копировать код</button></div></section>' +
-    '<div class="host-layout"><section class="host-panel players-panel"><div class="panel-heading"><div><div class="eyebrow">PLAYER POD</div><h2>УЧАСТНИКИ</h2></div><span>' + connected.length + ' В СЕТИ</span></div>' +
+    '<div class="host-layout"><section class="host-panel players-panel"><div class="panel-heading"><div><div class="eyebrow">КОМАНДА ИГРОКОВ</div><h2>УЧАСТНИКИ</h2></div><span>' + connected.length + ' В СЕТИ</span></div>' +
     '<div class="player-list">' + renderPlayerCards(players, null) + '</div><div class="host-identity"><span class="host-avatar">K</span><div><strong>' + escapeHtml(room.host_nickname || roomSession.nickname || 'HOST') + '</strong><small>HOST · БОЛЬШОЙ ЭКРАН · НЕ ИГРОК</small></div><badge class="host-online">ВЕДУЩИЙ</badge></div></section>' +
     '<div class="host-stage-column">' + stagePanel + showSettings + '</div></div>' +
-    '<div class="room-bottom"><span>KOPAY GAMES · HOST SCREEN</span><span>ДО 4 ИГРОКОВ + HOST</span><span>V0.3</span></div></main>'
+    '<div class="room-bottom"><span>KOPAY GAMES · ЭКРАН ВЕДУЩЕГО</span><span>ДО 4 ИГРОКОВ + HOST</span><span>V0.3</span></div></main>'
 
   document.querySelector('#home-brand').addEventListener('click', function (event) {
     event.preventDefault()
@@ -619,7 +619,7 @@ function renderPlayerRoom() {
       '<label class="checkbox-field"><input type="checkbox" id="age-gate-confirm" /><span>Мне исполнилось 18 лет</span></label>' +
       '<button class="primary" id="age-gate-continue" disabled>Продолжить</button></section>'
   } else if (room.status === 'closed') {
-    panel = '<section class="lobby-panel"><div class="eyebrow">ROOM CLOSED</div><h2>КОМНАТА ЗАКРЫТА</h2><p>Ведущий завершил эту комнату.</p></section>'
+    panel = '<section class="lobby-panel"><div class="eyebrow">КОМНАТА ЗАКРЫТА</div><h2>КОМНАТА ЗАКРЫТА</h2><p>Ведущий завершил эту комнату.</p></section>'
   } else if (match && match.status === 'voting') {
     const voteCards = games.map(function (game) {
       const chosen = selectedVoteGames.includes(game.key)
@@ -627,7 +627,7 @@ function renderPlayerRoom() {
         '<span class="vote-card-number">' + game.n + ' / ' + game.type + '</span><span class="vote-card-icon">' + game.icon + '</span>' +
         '<strong>' + game.title + '</strong><small>' + (chosen ? 'ВЫБРАНО' : 'НАЖМИ, ЧТОБЫ ВЫБРАТЬ') + '</small></button>'
     }).join('')
-    panel = '<section class="lobby-panel voting-panel"><div class="eyebrow">PLAYER CONTROLLER</div><h2>ВЫБИРАЙ ИГРЫ</h2>' +
+    panel = '<section class="lobby-panel voting-panel"><div class="eyebrow">ПУЛЬТ ИГРОКА</div><h2>ВЫБИРАЙ ИГРЫ</h2>' +
       '<p>Выбери до пяти игр для сегодняшнего матча. HOST наблюдает за голосованием на большом экране.</p>' +
       '<div class="vote-grid">' + voteCards + '</div><div class="vote-actions"><span class="vote-counter">ВЫБРАНО: ' + selectedVoteGames.length + ' / 5</span>' +
       '<button class="primary" id="submit-votes" ' + (selectedVoteGames.length < 1 ? 'disabled' : '') + '>Отправить голос <span>↗</span></button></div>' +
@@ -639,12 +639,12 @@ function renderPlayerRoom() {
       acc[item.player_id] = Number(acc[item.player_id] || 0) + Number(item.match_points || 0)
       return acc
     }, {})
-    panel = '<section class="lobby-panel"><div class="eyebrow">MATCH COMPLETE</div><h2>МАТЧ ЗАВЕРШЁН!</h2><p>Все мини-игры сыграны. Итоговый рейтинг:</p>' +
+    panel = '<section class="lobby-panel"><div class="eyebrow">МАТЧ ЗАВЕРШЁН</div><h2>МАТЧ ЗАВЕРШЁН!</h2><p>Все мини-игры сыграны. Итоговый рейтинг:</p>' +
       '<div class="game-final-scores">' + players.slice().sort(function (a,b) { return Number(totals[b.id]||0)-Number(totals[a.id]||0) }).map(function (player,index) {
         return '<div class="game-score-row"><span class="game-score-rank">' + (index+1) + '</span><strong>' + escapeHtml(player.nickname) + '</strong><b>' + Number(totals[player.id]||0) + ' MP</b></div>'
       }).join('') + '</div></section>'
   } else {
-    panel = '<section class="lobby-panel"><div class="eyebrow">PLAYER CONTROLLER</div><h2>' + (me.is_ready ? 'ТЫ ГОТОВ!' : 'ЖДЁМ СТАРТА') + '</h2>' +
+    panel = '<section class="lobby-panel"><div class="eyebrow">ПУЛЬТ ИГРОКА</div><h2>' + (me.is_ready ? 'ТЫ ГОТОВ!' : 'ЖДЁМ СТАРТА') + '</h2>' +
       '<p>Когда все участники будут готовы, ведущий запустит голосование. Игровое место занимает только твой телефон.</p>' +
       '<div class="lobby-actions"><button class="primary" id="toggle-ready">' + (me.is_ready ? 'Снять готовность' : 'Я ГОТОВ') + '<span>↗</span></button></div>' +
       '<div class="ready-hint">' + (players.length < 2 ? 'Нужны другие игроки.' : connected.length + ' / ' + room.max_players + ' игроков подключены.') + '</div></section>'
@@ -652,15 +652,15 @@ function renderPlayerRoom() {
 
   app.innerHTML =
     '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
-    '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">PLAYER</span></div></header>' +
-    '<main class="room-main player-main"><div class="room-heading"><div><div class="eyebrow">YOUR PLAYER CONTROLLER</div><h1>ТВОЯ <span>КОМАНДА.</span></h1></div>' +
+    '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">ИГРОК</span></div></header>' +
+    '<main class="room-main player-main"><div class="room-heading"><div><div class="eyebrow">YOUR ПУЛЬТ ИГРОКА</div><h1>ТВОЯ <span>КОМАНДА.</span></h1></div>' +
     '<button class="text-button" id="leave-room">ВЫЙТИ</button></div>' +
     '<section class="host-presence"><div class="host-avatar">K</div><div><strong>HOST · ' + escapeHtml(room.host_nickname || 'Ведущий') + '</strong><small>БОЛЬШОЙ ЭКРАН · ' + (hostSeen ? 'В СЕТИ' : 'ПЕРЕПОДКЛЮЧАЕТСЯ') + '</small></div><span class="host-presence-dot ' + (hostSeen ? 'online' : '') + '"></span></section>' +
     '<section class="room-code-panel player-room-code"><div><div class="eyebrow">КОД КОМНАТЫ</div><div class="room-code">' + escapeHtml(room.code) + '</div></div>' +
     '<div class="player-count-label">' + players.length + ' / ' + room.max_players + ' ИГРОКОВ</div></section>' +
     '<div class="room-layout"><section class="players-panel"><div class="panel-heading"><h2>ИГРОКИ</h2><span>' + players.length + ' / ' + room.max_players + '</span></div>' +
     '<div class="player-list">' + renderPlayerCards(players, roomSession.playerId) + '</div></section>' + panel + '</div>' +
-    '<div class="room-bottom"><span>KOPAY GAMES · PLAYER CONTROLLER</span><span>ТВОЁ УСТРОЙСТВО — ПУЛЬТ</span></div></main>'
+    '<div class="room-bottom"><span>KOPAY GAMES · ПУЛЬТ ИГРОКА</span><span>ТВОЁ УСТРОЙСТВО — ПУЛЬТ</span></div></main>'
 
   document.querySelector('#home-brand').addEventListener('click', function (event) { event.preventDefault(); handleLeaveRoom() })
   document.querySelector('#leave-room').addEventListener('click', handleLeaveRoom)
