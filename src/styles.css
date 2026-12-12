@@ -594,3 +594,69 @@ button:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shad
 @keyframes hostCardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes autoPulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
 @media(max-width:700px){.host-immersive{height:auto;min-height:100dvh;padding:10px}.host-game-hud{flex-wrap:wrap}.host-game-brand{order:0}.host-game-actions{order:1;margin-left:auto}.host-game-players{order:2;width:100%;justify-content:flex-start}.host-immersive-stage{padding:12px 0}.host-immersive-stage .game-host-controls{gap:8px}.host-immersive-stage .funny-card-grid{grid-template-columns:1fr}}
+
+
+/* Readability pass: larger typography across lobby, game screens and host display. */
+.top-meta,.eyebrow,.hero-foot,.card-top,.card-bottom,.section-count{font-size:12px}
+.primary,.secondary{font-size:14px}
+.hero-copy{font-size:18px}
+.game-card h3{font-size:25px}
+.game-card p{font-size:15px}
+footer{font-size:10px}
+.modal-box p{font-size:15px}
+.room-code-hint{font-size:13px}
+.panel-heading h2{font-size:14px}
+.panel-heading>span,.player-state,.player-crown,.you-label,.vote-card-number,.vote-card small,.selected-status{font-size:10px}
+.player-name{font-size:16px}
+.player-card{padding:14px}
+.lobby-panel>p{font-size:15px}
+.lobby-panel .eyebrow{font-size:11px}
+.ready-hint{font-size:13px}
+.host-room-caption{font-size:14px}
+.host-capacity>span,.host-stats span,.host-identity small,.host-presence small{font-size:10px}
+.host-identity strong,.host-presence strong{font-size:14px}
+.host-panel .panel-description{font-size:15px}
+.host-panel .panel-heading h2{font-size:19px}
+.timing-game-title strong{font-size:14px}
+.timing-field{font-size:13px}
+.timing-select{font-size:12px}
+.vote-result-top{font-size:13px}
+.selected-game-details small{font-size:11px}
+.host-game-brand{font-size:15px}
+.host-game-player{font-size:14px;padding:9px 14px}
+.host-fullscreen-button,.host-close-button{font-size:13px;padding:11px 15px}
+.host-immersive-stage .game-prompt-card p,.host-immersive-stage .game-start-card p,.host-immersive-stage .game-finished-card p{font-size:clamp(17px,1.8vw,23px)}
+.host-immersive-stage .funny-answer-card p{font-size:clamp(19px,2vw,28px)}
+.game-auto-status{font-size:12px}
+.host-immersive-footer{font-size:11px}
+.game-shell .game-public-note{font-size:14px}
+.game-shell .game-fact-card{font-size:clamp(19px,2.2vw,28px)}
+.game-shell .game-choice-button strong,.game-shell .game-category-button strong,.game-shell .game-word-button strong{font-size:15px}
+.game-shell .game-textarea{font-size:17px}
+.game-shell .funny-answer-card p,.game-shell .funny-player-card p{font-size:16px}
+.game-shell .quiz-option span,.game-shell .what-option{font-size:15px}
+.game-shell .quiz-correct-answer{font-size:15px}
+.game-shell .reaction-result-row{font-size:14px}
+.game-shell .game-player-mascot{font-size:12px}
+.game-shell .drawing-size button,.game-shell .drawing-actions button{font-size:12px}
+.game-shell .game-world-meta>span{font-size:9px}
+.game-shell .game-host-controls button{font-size:13px}
+.rule-body li{font-size:14px}
+.rule-lead{font-size:15px}
+.rule-tip{font-size:13px}
+.rules-intro p,.rules-start-card p,.rules-start-card li{font-size:14px}
+.rule-chapter summary strong{font-size:17px}
+.rule-chapter summary small{font-size:10px}
+.language-switcher select{font-size:13px}
+@media(max-width:600px){
+  .hero-copy{font-size:16px}
+  .game-card p{font-size:14px}
+  .player-name{font-size:15px}
+  .lobby-panel>p{font-size:14px}
+  .game-shell{font-size:16px}
+  .game-shell .game-world-meta>span{font-size:9px}
+  .game-shell .game-choice-button strong,.game-shell .game-category-button strong,.game-shell .game-word-button strong{font-size:14px}
+  .game-shell .funny-answer-card p,.game-shell .funny-player-card p{font-size:15px}
+  .game-shell .quiz-option span,.game-shell .what-option{font-size:14px}
+  .rule-body li{font-size:13px}
+}
