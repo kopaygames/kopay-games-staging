@@ -1,4 +1,5 @@
 import './styles.css'
+import { initLanguageSwitcher } from './i18n.js'
 import {
   createRoom,
   joinRoom,
@@ -53,6 +54,7 @@ const timingFields = [
 
 const STORAGE_KEY = 'kopay-games-room-v1'
 const app = document.querySelector('#app')
+initLanguageSwitcher(app)
 
 let roomSession = null
 let roomSnapshot = null
