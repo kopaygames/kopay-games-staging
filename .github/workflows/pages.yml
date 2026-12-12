@@ -1,4 +1,4 @@
-name: Build KOPAY GAMES staging
+name: Build and deploy KOPAY GAMES staging
 
 on:
   push:
