@@ -660,3 +660,25 @@ footer{font-size:10px}
   .game-shell .quiz-option span,.game-shell .what-option{font-size:14px}
   .rule-body li{font-size:13px}
 }
+
+
+/* Lightweight mascot motion: CSS-only so it stays smooth on phones. */
+.mascot-sprite{display:inline-grid;place-items:center;line-height:1;transform-origin:50% 80%;will-change:transform;animation:mascot-idle 2.8s ease-in-out infinite}
+.game-world-mark.mascot-sprite{font-size:27px;width:48px;height:48px;border-radius:15px;background:#ffffff0b;border:1px solid #ffffff20}
+.game-mascot-avatar.mascot-sprite{font-size:35px;min-width:58px;min-height:58px;border-radius:18px;background:#ffffff0b}
+.game-player-mascot{display:flex;align-items:center;gap:10px}
+.game-player-mascot .mascot-sprite{font-size:26px;min-width:36px;min-height:36px}
+.mascot-mood-celebrate{animation:mascot-celebrate .75s ease-in-out infinite}
+.mascot-mood-sneaky{animation:mascot-sneaky 2.2s ease-in-out infinite}
+.mascot-mood-excited{animation:mascot-excited .65s ease-in-out infinite}
+.mascot-funny-answers{filter:drop-shadow(0 3px 7px #f2c94c55)}
+.mascot-draw-guess{filter:drop-shadow(0 3px 7px #ee735d55)}
+.mascot-bluff-master{filter:drop-shadow(0 3px 7px #d4b98955)}
+.mascot-quiz-chaos{filter:drop-shadow(0 3px 7px #f2c94c55)}
+.mascot-what-would-you-do{filter:drop-shadow(0 3px 7px #71a77d55)}
+.mascot-reaction-battle{filter:drop-shadow(0 3px 7px #22d3ee55)}
+@keyframes mascot-idle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes mascot-celebrate{0%,100%{transform:translateY(0) rotate(-8deg) scale(1)}35%{transform:translateY(-11px) rotate(8deg) scale(1.13)}70%{transform:translateY(-3px) rotate(-5deg) scale(1.05)}}
+@keyframes mascot-sneaky{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-3px) rotate(-7deg)}75%{transform:translateX(3px) rotate(7deg)}}
+@keyframes mascot-excited{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.mascot-sprite{animation:none!important;will-change:auto}}
