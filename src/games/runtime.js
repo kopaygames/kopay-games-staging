@@ -41,6 +41,25 @@ function h(value) {
   })
 }
 
+function mascotEmoji(gameKey) {
+  return ({
+    'funny-answers': '✏️',
+    'draw-guess': '✏️',
+    'bluff-master': '🦊',
+    'quiz-chaos': '📺',
+    'what-would-you-do': '🦎',
+    'reaction-battle': '⏱️'
+  })[gameKey] || '✨'
+}
+
+function mascotMood(game) {
+  if (!game) return 'idle'
+  if (game.status === 'finished' || game.phase_key === 'round-results' || game.phase_key === 'question-reveal') return 'celebrate'
+  if (game.phase_key === 'vote' || game.phase_key === 'story') return 'sneaky'
+  if (game.phase_key === 'signal' || game.phase_key === 'drawing-guessing') return 'excited'
+  return 'idle'
+}
+
 function currentState(snapshot) {
   return (snapshot.currentGame && snapshot.currentGame.public_state) || {}
 }
@@ -119,7 +138,7 @@ function phaseText(game, state) {
 function themeHeader(game, snapshot) {
   const state = currentState(snapshot)
   return '<div class="game-world-header">' +
-    '<div class="game-world-brand"><span class="game-world-mark">' + h(game.mascot.name.slice(0, 1)) + '</span><div><strong>' +
+    '<div class="game-world-brand"><span class="game-world-mark mascot-sprite mascot-' + h(game.key) + '" aria-hidden="true">' + mascotEmoji(game.key) + '</span><div><strong>' +
     h(game.title) + '</strong><small>' + h(game.subtitle) + '</small></div></div>' +
     '<div class="game-world-meta"><span>ИГРА ' + String(snapshot.currentGame.position).padStart(2, '0') + ' / 05</span>' +
     '<span>РАУНД ' + (state.round_no || 0) + '</span><span class="game-world-clock" data-game-clock>' + timerLabel(snapshot.currentGame) + '</span></div></div>'
@@ -391,7 +410,7 @@ export function renderGameHost(snapshot) {
   return '<section class="game-shell ' + h(def.theme) + '">' +
     themeHeader(def, snapshot) +
     '<div class="game-host-scene">' + body + '</div>' +
-    '<div class="game-mascot-quote"><span class="game-mascot-avatar">' + h(def.mascot.name.slice(0,1)) + '</span><div><strong>' + h(def.mascot.name) + '</strong><p>' +
+    '<div class="game-mascot-quote"><span class="game-mascot-avatar mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + mascotEmoji(game.game_key) + '</span><div><strong>' + h(def.mascot.name) + '</strong><p>' +
     h(def.mascot.line) + '</p></div></div>' +
     renderScoreboard(snapshot) +
     '<div class="game-host-footer">HOST УПРАВЛЯЕТ ЭТАПАМИ · ИГРОКИ УЧАСТВУЮТ С ТЕЛЕФОНОВ</div>' +
@@ -602,7 +621,7 @@ export function renderGamePlayer(snapshot, session) {
     return '<section class="game-shell ' + h(def.theme) + ' game-player-shell">' +
       themeHeader(def, snapshot) +
       '<div class="game-player-scene"><div class="game-player-wait"><span>ПАУЗА ВЕДУЩЕГО</span><h2>Пауза</h2><p>Ведущий временно остановил раунд. Таймер заморожен. Можно перевести дух.</p></div></div>' +
-      '<div class="game-player-mascot"><strong>' + h(def.mascot.name) + ':</strong> ' + h(def.mascot.line) + '</div>' +
+      '<div class="game-player-mascot"><span class="mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + mascotEmoji(game.game_key) + '</span><strong>' + h(def.mascot.name) + ':</strong> ' + h(def.mascot.line) + '</div>' +
       '<div class="game-player-footer">ОЖИДАЕМ ПРОДОЛЖЕНИЯ ОТ HOST</div></section>'
   }
   if (game.status === 'waiting') {
