@@ -41,15 +41,20 @@ function h(value) {
   })
 }
 
-function mascotEmoji(gameKey) {
-  return ({
-    'funny-answers': '✏️',
-    'draw-guess': '✏️',
-    'bluff-master': '🦊',
-    'quiz-chaos': '📺',
-    'what-would-you-do': '🦎',
-    'reaction-battle': '⏱️'
-  })[gameKey] || '✨'
+function mascotAsset(gameKey) {
+  const mascot = ({
+    'funny-answers': 'grif',
+    'draw-guess': 'vari',
+    'bluff-master': 'fint',
+    'quiz-chaos': 'bit',
+    'what-would-you-do': 'vari',
+    'reaction-battle': 'tik'
+  })[gameKey] || 'grif'
+  return '/mascots/' + mascot + '.svg'
+}
+
+function mascotImage(gameKey) {
+  return '<img src="' + mascotAsset(gameKey) + '" alt="" loading="lazy" decoding="async">'
 }
 
 function mascotMood(game) {
@@ -138,7 +143,7 @@ function phaseText(game, state) {
 function themeHeader(game, snapshot) {
   const state = currentState(snapshot)
   return '<div class="game-world-header">' +
-    '<div class="game-world-brand"><span class="game-world-mark mascot-sprite mascot-' + h(game.key) + '" aria-hidden="true">' + mascotEmoji(game.key) + '</span><div><strong>' +
+    '<div class="game-world-brand"><span class="game-world-mark mascot-sprite mascot-' + h(game.key) + '" aria-hidden="true">' + mascotImage(game.key) + '</span><div><strong>' +
     h(game.title) + '</strong><small>' + h(game.subtitle) + '</small></div></div>' +
     '<div class="game-world-meta"><span>ИГРА ' + String(snapshot.currentGame.position).padStart(2, '0') + ' / 05</span>' +
     '<span>РАУНД ' + (state.round_no || 0) + '</span><span class="game-world-clock" data-game-clock>' + timerLabel(snapshot.currentGame) + '</span></div></div>'
@@ -410,7 +415,7 @@ export function renderGameHost(snapshot) {
   return '<section class="game-shell ' + h(def.theme) + '">' +
     themeHeader(def, snapshot) +
     '<div class="game-host-scene">' + body + '</div>' +
-    '<div class="game-mascot-quote"><span class="game-mascot-avatar mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + mascotEmoji(game.game_key) + '</span><div><strong>' + h(def.mascot.name) + '</strong><p>' +
+    '<div class="game-mascot-quote"><span class="game-mascot-avatar mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + mascotImage(game.game_key) + '</span><div><strong>' + h(def.mascot.name) + '</strong><p>' +
     h(def.mascot.line) + '</p></div></div>' +
     renderScoreboard(snapshot) +
     '<div class="game-host-footer">HOST УПРАВЛЯЕТ ЭТАПАМИ · ИГРОКИ УЧАСТВУЮТ С ТЕЛЕФОНОВ</div>' +
