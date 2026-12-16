@@ -92,7 +92,7 @@ function renderHome() {
   const cards = games.map(function (game) {
     return '<article class="game-card ' + game.color + ' mascot-card mascot-' + game.key + '">' +
       '<div class="card-top"><span>' + game.n + ' / ' + game.type + '</span><span class="game-icon">' + game.icon + '</span></div>' +
-      '<div class="game-card-mascot"><img src="/mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span></div>' +
+      '<div class="game-card-mascot"><img src="' + import.meta.env.BASE_URL + 'mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span></div>' +
       '<h3>' + game.title + '</h3><p>' + game.desc + '</p>' +
       '<div class="card-bottom"><span>ЧАСТЬ KOPAY GAMES</span><span>↗</span></div></article>'
   }).join('')
@@ -413,7 +413,7 @@ function renderPlayerCards(players, currentPlayerId) {
       : '<span class="player-state offline"><i></i>НЕ В СЕТИ</span>'
     const avatarId = player.avatar_id || 'girl-01'
     const avatarMarkup = /^((girl|boy)-0[1-9]|(girl|boy)-10)$/.test(avatarId)
-      ? '<img src="/avatars/' + avatarId + '.svg" alt="" loading="lazy" decoding="async" />'
+      ? '<img src="' + import.meta.env.BASE_URL + 'avatars/' + avatarId + '.svg" alt="" loading="lazy" decoding="async" />'
       : '<span>' + escapeHtml((Array.from(String(player.nickname || '?').trim())[0] || '?').toUpperCase()) + '</span>'
 
     return '<article class="player-card ' + statusClass + (player.id === currentPlayerId ? ' is-you' : '') + '"><div class="player-avatar">' + avatarMarkup + '</div>' +
@@ -699,9 +699,9 @@ function renderPlayerRoom() {
     const avatarIds = Array.from({length:10},(_,i)=>'girl-'+String(i+1).padStart(2,'0')).concat(Array.from({length:10},(_,i)=>'boy-'+String(i+1).padStart(2,'0')))
     const savedAvatar = localStorage.getItem('kopay-games-avatar-v1') || me.avatar_id || 'girl-01'
     const avatarPicker = '<section class="avatar-picker lobby-panel"><div class="eyebrow">ТВОЙ ПРОФИЛЬ</div><h2>ВЫБЕРИ СВОЙ ОБРАЗ</h2><p>20 персонажей — выбор сохранится на этом устройстве для следующих игровых сессий.</p><div class="avatar-gender-label">ДЕВУШКИ</div><div class="avatar-choice-grid">' +
-      avatarIds.slice(0,10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-pressed="'+(savedAvatar===id)+'"><img src="/avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
+      avatarIds.slice(0,10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-pressed="'+(savedAvatar===id)+'"><img src="' + import.meta.env.BASE_URL + 'avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
       '</div><div class="avatar-gender-label">ПАРНИ</div><div class="avatar-choice-grid">' +
-      avatarIds.slice(10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-pressed="'+(savedAvatar===id)+'"><img src="/avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
+      avatarIds.slice(10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-pressed="'+(savedAvatar===id)+'"><img src="' + import.meta.env.BASE_URL + 'avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
       '</div><button class="primary avatar-save" id="save-avatar" disabled>Сохранить образ</button></section>'
     panel = avatarPicker + '<section class="lobby-panel"><div class="eyebrow">ПУЛЬТ ИГРОКА</div><h2>' + (me.is_ready ? 'ТЫ ГОТОВ!' : 'ЖДЁМ СТАРТА') + '</h2>' +
       '<p>Когда участники будут готовы, ведущий запустит голосование. Игровое место занимает только твой телефон.</p>' +
