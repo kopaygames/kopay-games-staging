@@ -407,11 +407,13 @@ function renderPlayerCards(players, currentPlayerId) {
 
   return players.map(function (player, index) {
     const flags = (player.id === currentPlayerId ? '<span class="you-label">ЭТО ТЫ</span>' : '')
+    const statusClass = !player.is_connected ? 'offline' : (player.is_ready ? 'ready' : 'waiting')
     const state = player.is_connected
-      ? (player.is_ready ? '<span class="player-state ready">ГОТОВ</span>' : '<span class="player-state">ОЖИДАЕТ</span>')
-      : '<span class="player-state offline">НЕ В СЕТИ</span>'
+      ? (player.is_ready ? '<span class="player-state ready"><i></i>ГОТОВ</span>' : '<span class="player-state"><i></i>ОЖИДАЕТ</span>')
+      : '<span class="player-state offline"><i></i>НЕ В СЕТИ</span>'
+    const initial = Array.from(String(player.nickname || '?').trim())[0] || '?'
 
-    return '<article class="player-card"><div class="player-avatar">' + (index + 1) + '</div>' +
+    return '<article class="player-card ' + statusClass + (player.id === currentPlayerId ? ' is-you' : '') + '"><div class="player-avatar">' + escapeHtml(initial.toUpperCase()) + '</div>' +
       '<div class="player-info"><div class="player-name">' + escapeHtml(player.nickname) + '</div>' +
       '<div class="player-flags">' + flags + '</div></div>' + state + '</article>'
   }).join('')
