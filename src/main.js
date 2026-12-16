@@ -17,6 +17,7 @@ import {
   hostSetRoomGameOptions
 } from './core/room-api.js'
 import { signInAsGuest } from './lib/supabase.js'
+import { initHome3D } from './home-3d.js'
 import { renderGameHost, renderGamePlayer, bindGameRuntime, runHostGameAction } from './games/runtime.js'
 
 const games = [
@@ -88,19 +89,37 @@ function showToast(message, type) {
   window.setTimeout(function () { toast.remove() }, 4200)
 }
 
+const grifSceneDisposers = new Map()
+function mountGrifScenes(root) {
+  if (!root) return
+  const canvases = new Set(root.querySelectorAll('canvas[data-grif-scene]'))
+  for (const [canvas, dispose] of grifSceneDisposers) {
+    if (!canvases.has(canvas)) {
+      dispose?.()
+      grifSceneDisposers.delete(canvas)
+    }
+  }
+  for (const canvas of canvases) {
+    if (!grifSceneDisposers.has(canvas)) {
+      const dispose = initHome3D(canvas)
+      grifSceneDisposers.set(canvas, typeof dispose === 'function' ? dispose : () => {})
+    }
+  }
+}
+
 function renderHome() {
   const cards = games.map(function (game) {
     return '<article class="game-card ' + game.color + ' mascot-card mascot-' + game.key + '">' +
       '<div class="card-top"><span>' + game.n + ' / ' + game.type + '</span><span class="game-icon">' + game.icon + '</span></div>' +
-      '<div class="game-card-mascot"><img src="' + import.meta.env.BASE_URL + 'mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span></div>' +
+      '<div class="game-card-mascot' + (game.key === 'funny-answers' ? ' game-card-mascot-grif' : '') + '">' + (game.key === 'funny-answers' ? '<canvas class="grif-scene-canvas" data-grif-scene aria-label="Гриф — 3D-ведущий игры"></canvas><small class="grif-card-line">«Ну что, рассмешишь меня?»</small>' : '<img src="' + import.meta.env.BASE_URL + 'mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span>') + '</div>' +
       '<h3>' + game.title + '</h3><p>' + game.desc + '</p>' +
       '<div class="card-bottom"><span>ЧАСТЬ KOPAY GAMES</span><span>↗</span></div></article>'
   }).join('')
 
   app.innerHTML =
     '<div class="noise"></div>' +
-    '<header class="topbar"><a class="brand" href="#" aria-label="KOPAY GAMES"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
-    '<div class="top-meta"><span class="live-dot"></span> ПЛАТФОРМА ДЛЯ ВЕЧЕРИНОК <span class="version">V0.3</span></div></header>' +
+    '<header class="topbar"><a class="brand" href="#" aria-label="KOPAY GAMES"><img class="brand-mark" src="' + import.meta.env.BASE_URL + 'brand/kopay-symbol.svg" alt="" aria-hidden="true"><span>KOPAY <i>GAMES</i></span></a>' +
+    '<div class="top-meta"><span class="live-dot"></span> ПЛАТФОРМА ДЛЯ ВЕЧЕРИНОК <span class="version">V0.4</span></div></header>' +
     '<main><section class="hero"><div class="eyebrow"><span></span> ТВОЙ ИГРОВОЙ ВЕЧЕР НАЧИНАЕТСЯ ЗДЕСЬ</div>' +
     '<h1>ИГРАЙ<br/><span>ВМЕСТЕ.</span></h1>' +
     '<p class="hero-copy">Один большой экран. До четырёх игроков. Шесть способов<br class="desktop"/> проверить вашу дружбу.</p>' +
@@ -130,6 +149,7 @@ function renderHome() {
 
   document.querySelector('#create-room').addEventListener('click', function () { openRoomModal('host') })
   document.querySelector('#join-room').addEventListener('click', function () { openRoomModal('player') })
+  mountGrifScenes(app)
 }
 
 function openRoomModal(mode) {
@@ -396,10 +416,26 @@ function updateVisibleClock() {
   node.classList.toggle('timer-ended', remaining === 0)
 }
 
+
+function grifCompanionMarkup() {
+  const match = roomSnapshot && roomSnapshot.match
+  const game = roomSnapshot && roomSnapshot.currentGame
+  let message = 'Я Гриф. Собирай команду — дальше будет интереснее!'
+  if (roomSnapshot?.room?.status === 'closed') message = 'Комната закрыта. Но это ещё не конец истории!'
+  else if (match?.status === 'voting') message = 'Выбирайте игры внимательно. Я уже приготовил хаос!'
+  else if (match?.status === 'finished') message = 'Вот это вечер! Посмотрим, кто стал легендой?'
+  else if (game?.phase_key === 'round-results' || game?.phase_key === 'question-reveal') message = 'Раунд завершён! Переводим дух и летим дальше.'
+  else if (game?.status === 'active') message = 'Я слежу за игрой. Не расслабляйтесь!'
+  else if (match?.status === 'in_progress') message = 'Игры выбраны. Сейчас начнётся самое интересное.'
+  else if (roomSnapshot?.room?.status === 'lobby') message = 'Жду, пока команда соберётся. Позови друзей!'
+  return '<aside class="grif-companion" aria-label="Гриф — игровой помощник"><img src="' + import.meta.env.BASE_URL + 'mascots/grif.svg" alt="" aria-hidden="true"><div><span>ГРИФ · ВЕДУЩИЙ ХАОСА</span><strong>' + escapeHtml(message) + '</strong></div><i aria-hidden="true"></i></aside>'
+}
+
 function renderRoom() {
   if (!roomSnapshot || !roomSession) return
   if (roomSession.role === 'host') renderHostRoom()
   else renderPlayerRoom()
+  mountGrifScenes(app)
 }
 
 function renderPlayerCards(players, currentPlayerId) {
@@ -541,11 +577,11 @@ function renderHostRoom() {
   const immersiveGame = match && match.status === 'in_progress' && roomSnapshot.currentGame;
   if (immersiveGame) {
     app.innerHTML = '<main class="host-immersive ' + escapeHtml(roomSnapshot.currentGame.game_key) + '">' +
-      '<div class="host-game-hud"><div class="host-game-brand"><span class="brand-mark">K</span><strong>KOPAY GAMES</strong><small>· ' + escapeHtml(room.code) + '</small></div>' +
+      '<div class="host-game-hud"><div class="host-game-brand"><img class="brand-mark" src="' + import.meta.env.BASE_URL + 'brand/kopay-symbol.svg" alt="" aria-hidden="true"><strong>KOPAY GAMES</strong><small>· ' + escapeHtml(room.code) + '</small></div>' +
       '<div class="host-game-players">' + connected.map(function(player,index) { return '<span class="host-game-player"><i>' + (index+1) + '</i>' + escapeHtml(player.nickname) + '</span>'; }).join('') + '</div>' +
       '<div class="host-game-actions"><button class="host-fullscreen-button" id="toggle-host-fullscreen">⛶ Во весь экран</button><button class="host-close-button" id="close-room">Закрыть</button></div></div>' +
       '<div class="host-immersive-stage">' + stagePanel + '</div>' +
-      '<div class="host-immersive-footer"><span>КОД КОМНАТЫ · ' + escapeHtml(room.code) + '</span><span>' + connected.length + ' ИГРОКОВ · HOST</span></div></main>';
+      '<div class="host-immersive-footer"><span>КОД КОМНАТЫ · ' + escapeHtml(room.code) + '</span><span>' + connected.length + ' ИГРОКОВ · HOST</span></div>' + grifCompanionMarkup() + '</main>';
     document.querySelector('#close-room').addEventListener('click', handleLeaveRoom);
     document.querySelector('#toggle-host-fullscreen').addEventListener('click', async function() {
       try {
@@ -564,7 +600,7 @@ function renderHostRoom() {
   }
 
   app.innerHTML =
-    '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
+    '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><img class="brand-mark" src="' + import.meta.env.BASE_URL + 'brand/kopay-symbol.svg" alt="" aria-hidden="true"><span>KOPAY <i>GAMES</i></span></a>' +
     '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">ЭКРАН ВЕДУЩЕГО</span></div></header>' +
     '<main class="host-main"><div class="host-heading"><div><div class="eyebrow">БОЛЬШОЙ ЭКРАН · РЕЖИМ ВЕДУЩЕГО</div><h1>ИГРАЙТЕ. <span>Я ВЕДУ.</span></h1></div>' +
     '<button class="text-button" id="close-room">ЗАКРЫТЬ КОМНАТУ</button></div>' +
@@ -574,7 +610,7 @@ function renderHostRoom() {
     '<div class="host-layout"><section class="host-panel players-panel"><div class="panel-heading"><div><div class="eyebrow">КОМАНДА ИГРОКОВ</div><h2>УЧАСТНИКИ</h2></div><span>' + connected.length + ' В СЕТИ</span></div>' +
     '<div class="player-list">' + renderPlayerCards(players, null) + '</div><div class="host-identity"><span class="host-avatar">K</span><div><strong>' + escapeHtml(room.host_nickname || roomSession.nickname || 'HOST') + '</strong><small>HOST · БОЛЬШОЙ ЭКРАН · НЕ ИГРОК</small></div><badge class="host-online">ВЕДУЩИЙ</badge></div></section>' +
     '<div class="host-stage-column">' + stagePanel + showSettings + '</div></div>' +
-    '<div class="room-bottom"><span>KOPAY GAMES · ЭКРАН ВЕДУЩЕГО</span><span>ДО 4 ИГРОКОВ + HOST</span><span>V0.3</span></div></main>'
+    '<div class="room-bottom"><span>KOPAY GAMES · ЭКРАН ВЕДУЩЕГО</span><span>ДО 4 ИГРОКОВ + HOST</span><span>V0.4</span></div>' + grifCompanionMarkup() + '</main>'
 
   document.querySelector('#home-brand').addEventListener('click', function (event) {
     event.preventDefault()
@@ -699,9 +735,9 @@ function renderPlayerRoom() {
     const avatarIds = Array.from({length:10},(_,i)=>'girl-'+String(i+1).padStart(2,'0')).concat(Array.from({length:10},(_,i)=>'boy-'+String(i+1).padStart(2,'0')))
     const savedAvatar = localStorage.getItem('kopay-games-avatar-v1') || me.avatar_id || 'girl-01'
     const avatarPicker = '<section class="avatar-picker lobby-panel"><div class="eyebrow">ТВОЙ ПРОФИЛЬ</div><h2>ВЫБЕРИ СВОЙ ОБРАЗ</h2><p>20 персонажей — выбор сохранится на этом устройстве для следующих игровых сессий.</p><div class="avatar-gender-label">ДЕВУШКИ</div><div class="avatar-choice-grid">' +
-      avatarIds.slice(0,10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-pressed="'+(savedAvatar===id)+'"><img src="' + import.meta.env.BASE_URL + 'avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
+      avatarIds.slice(0,10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-label="'+(id.startsWith('girl-')?'Девушка ':'Парень ')+id.slice(-2)+'" aria-pressed="'+(savedAvatar===id)+'"><img src="' + import.meta.env.BASE_URL + 'avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
       '</div><div class="avatar-gender-label">ПАРНИ</div><div class="avatar-choice-grid">' +
-      avatarIds.slice(10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-pressed="'+(savedAvatar===id)+'"><img src="' + import.meta.env.BASE_URL + 'avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
+      avatarIds.slice(10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-label="'+(id.startsWith('girl-')?'Девушка ':'Парень ')+id.slice(-2)+'" aria-pressed="'+(savedAvatar===id)+'"><img src="' + import.meta.env.BASE_URL + 'avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
       '</div><button class="primary avatar-save" id="save-avatar" disabled>Сохранить образ</button></section>'
     panel = avatarPicker + '<section class="lobby-panel"><div class="eyebrow">ПУЛЬТ ИГРОКА</div><h2>' + (me.is_ready ? 'ТЫ ГОТОВ!' : 'ЖДЁМ СТАРТА') + '</h2>' +
       '<p>Когда участники будут готовы, ведущий запустит голосование. Игровое место занимает только твой телефон.</p>' +
@@ -710,7 +746,7 @@ function renderPlayerRoom() {
   }
 
   app.innerHTML =
-    '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
+    '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><img class="brand-mark" src="' + import.meta.env.BASE_URL + 'brand/kopay-symbol.svg" alt="" aria-hidden="true"><span>KOPAY <i>GAMES</i></span></a>' +
     '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">ИГРОК</span></div></header>' +
     '<main class="room-main player-main"><div class="room-heading"><div><div class="eyebrow">ТВОЙ ИГРОВОЙ ПУЛЬТ</div><h1>ТВОЯ <span>КОМАНДА.</span></h1></div>' +
     '<button class="text-button" id="leave-room">ВЫЙТИ</button></div>' +
@@ -719,7 +755,7 @@ function renderPlayerRoom() {
     '<div class="player-count-label">' + players.length + ' / ' + room.max_players + ' ИГРОКОВ</div></section>' +
     '<div class="room-layout"><section class="players-panel"><div class="panel-heading"><h2>ИГРОКИ</h2><span>' + players.length + ' / ' + room.max_players + '</span></div>' +
     '<div class="player-list">' + renderPlayerCards(players, roomSession.playerId) + '</div></section>' + panel + '</div>' +
-    '<div class="room-bottom"><span>KOPAY GAMES · ПУЛЬТ ИГРОКА</span><span>ТВОЁ УСТРОЙСТВО — ПУЛЬТ</span></div></main>'
+    '<div class="room-bottom"><span>KOPAY GAMES · ПУЛЬТ ИГРОКА</span><span>ТВОЁ УСТРОЙСТВО — ПУЛЬТ</span></div>' + grifCompanionMarkup() + '</main>'
 
   document.querySelector('#home-brand').addEventListener('click', function (event) { event.preventDefault(); handleLeaveRoom() })
   document.querySelector('#leave-room').addEventListener('click', handleLeaveRoom)

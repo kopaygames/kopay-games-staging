@@ -238,6 +238,18 @@ function getHostAction(game, state) {
   return { action: 'wait', label: 'Ожидаем действия игроков', disabled: true }
 }
 
+function funnyGrifGuide(phase, side) {
+  const lines = {
+    'category-selection': 'Выбираем тему. Надеюсь, у вас хорошее чувство юмора.',
+    'answer-writing': 'Не мудри слишком долго. Самый нелепый ответ часто лучший.',
+    vote: 'Ха! Посмотрим, какая карточка заберёт победу.',
+    'round-results': 'Вот это был раунд! Я запомню этот ответ.',
+    waiting: 'Я готов. А вы готовы опозориться красиво?'
+  }
+  const message = lines[lines[phase] ? phase : 'waiting']
+  return '<aside class="funny-grif-guide funny-grif-' + (side || 'host') + '"><canvas class="grif-scene-canvas" data-grif-scene aria-label="Гриф — 3D-ведущий"></canvas><div><span>ГРИФ · ВЕДУЩИЙ</span><p>' + h(message) + '</p></div></aside>'
+}
+
 function renderFunnyHost(snapshot) {
   const state = currentState(snapshot)
   const round = Number(state.round_no || 0)
@@ -260,7 +272,7 @@ function renderFunnyHost(snapshot) {
   } else {
     content = '<div class="game-prompt-card"><span>ВЕЧЕР НАЧИНАЕТСЯ</span><h2>Гриф готов к игре!</h2><p>HOST управляет раундами. Игроки отвечают со своих телефонов.</p></div>'
   }
-  return content
+  return funnyGrifGuide(snapshot.currentGame.phase_key, 'host') + content
 }
 
 function renderDrawHost(snapshot) {
@@ -416,7 +428,7 @@ export function renderGameHost(snapshot) {
   return '<section class="game-shell ' + h(def.theme) + '">' +
     themeHeader(def, snapshot) +
     '<div class="game-host-scene">' + body + '</div>' +
-    '<div class="game-mascot-quote"><span class="game-mascot-avatar mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + mascotImage(game.game_key) + '</span><div><strong>' + h(def.mascot.name) + '</strong><p>' +
+    '<div class="game-mascot-quote"><span class="game-mascot-avatar mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + (game.game_key === 'funny-answers' ? '<canvas class="grif-scene-canvas grif-game-host-canvas" data-grif-scene aria-label="Гриф — ведущий игры"></canvas>' : mascotImage(game.game_key)) + '</span><div><strong>' + h(def.mascot.name) + '</strong><p>' +
     h(def.mascot.line) + '</p></div></div>' +
     renderScoreboard(snapshot) +
     '<div class="game-host-footer">HOST УПРАВЛЯЕТ ЭТАПАМИ · ИГРОКИ УЧАСТВУЮТ С ТЕЛЕФОНОВ</div>' +
@@ -443,6 +455,7 @@ function renderTextEntry(entryKey, placeholder, buttonLabel, maxLength, existing
 }
 
 function renderPlayerFunny(snapshot, session, me) {
+  const grifGuide = (message) => '<aside class="funny-grif-guide funny-grif-player"><canvas class="grif-scene-canvas" data-grif-scene aria-label="Гриф — 3D-ведущий"></canvas><div><span>ГРИФ</span><p>' + h(message) + '</p></div></aside>'
   const game = snapshot.currentGame
   const state = currentState(snapshot)
   const round = Number(state.round_no || 0)
@@ -451,31 +464,31 @@ function renderPlayerFunny(snapshot, session, me) {
   const answerEntry = entryFor(snapshot, round, session.playerId, 'answer')
   const voteEntry = entryFor(snapshot, round, session.playerId, 'judge-vote')
   if (game.phase_key === 'category-selection') {
-    if (!isJudge) return '<div class="game-player-wait"><h2>Судья выбирает тему</h2><p>Гриф уже приготовил задания. Пока можно размять фантазию.</p></div>'
-    return '<div class="game-player-task"><span>ТВОЯ ОЧЕРЕДЬ СУДИТЬ</span><h2>Выбери категорию</h2><div class="game-category-grid">' +
+    if (!isJudge) return grifGuide('Судья выбирает тему. А ты пока готовь самый неожиданный ответ.') + '<div class="game-player-wait"><h2>Судья выбирает тему</h2><p>Гриф уже приготовил задания. Пока можно размять фантазию.</p></div>'
+    return grifGuide('Выбирай категорию. Сделай этот раунд незабываемым!') + '<div class="game-player-task"><span>ТВОЯ ОЧЕРЕДЬ СУДИТЬ</span><h2>Выбери категорию</h2><div class="game-category-grid">' +
       FUNNY_CATEGORIES.map((category) => '<button class="game-category-button" data-entry-choice="category-choice" data-choice-field="category" data-choice-value="' +
         h(category.id) + '"><span>' + category.icon + '</span><strong>' + h(category.title) + '</strong></button>').join('') +
       '</div><p>У тебя 15 секунд. Задание выберется случайно, если не успеешь.</p></div>'
   }
   if (game.phase_key === 'answer-writing') {
-    if (isJudge) return '<div class="game-player-wait"><h2>Ты сегодня судья</h2><p>Прочитай ответы после их перемешивания и выбери самый смешной.</p></div>'
-    return '<div class="game-player-task"><span>ЗАДАНИЕ РАУНДА</span><h2>' + h(state.question || '') + '</h2>' +
+    if (isJudge) return grifGuide('Твоя задача — выбрать самый смешной ответ. Будь беспощаден!') + '<div class="game-player-wait"><h2>Ты сегодня судья</h2><p>Прочитай ответы после их перемешивания и выбери самый смешной.</p></div>'
+    return grifGuide('Время удивить компанию. У тебя получится.') + '<div class="game-player-task"><span>ЗАДАНИЕ РАУНДА</span><h2>' + h(state.question || '') + '</h2>' +
       renderTextEntry('answer','Придумай самый смешной ответ…','Отправить ответ',160,answerEntry && answerEntry.payload.text) +
       '<p>Можно менять ответ до конца таймера. Фильтр нецензурной лексики включён.</p></div>'
   }
   if (game.phase_key === 'vote') {
-    if (!isJudge) return '<div class="game-player-wait"><h2>Судья выбирает победителя</h2><p>Карточки уже на большом экране. Сейчас узнаем автора самого смешного ответа.</p></div>'
+    if (!isJudge) return grifGuide('Судья думает. Надеюсь, он выберет не самый скучный вариант.') + '<div class="game-player-wait"><h2>Судья выбирает победителя</h2><p>Карточки уже на большом экране. Сейчас узнаем автора самого смешного ответа.</p></div>'
     const cards = (snapshot.funnyVoteCards || state.vote_cards || []).slice().sort((a,b) => String(a.token).localeCompare(String(b.token))).map((card,index) =>
       '<button class="funny-player-card" data-entry-choice="judge-vote" data-choice-field="card_token" data-choice-value="' + h(card.token) + '">' +
       '<span>' + String.fromCharCode(65+index) + '</span><p>' + h(card.text) + '</p></button>'
     ).join('')
-    return '<div class="game-player-task"><span>ТЫ СЕГОДНЯ СУДЬЯ</span><h2>Выбери лучший ответ</h2><div class="funny-player-cards">' + cards + '</div>' +
+    return grifGuide('Выбирай карточку, которая смешнее всех. Не подведи меня!') + '<div class="game-player-task"><span>ТЫ СЕГОДНЯ СУДЬЯ</span><h2>Выбери лучший ответ</h2><div class="funny-player-cards">' + cards + '</div>' +
       (voteEntry ? '<p>Выбор сохранён. Можно изменить до конца таймера.</p>' : '<p>Обязательный выбор — пропустить нельзя.</p>') + '</div>'
   }
   if (game.phase_key === 'round-results' || game.phase_key === 'reveal') {
-    return '<div class="game-player-wait"><h2>Раунд завершён!</h2><p>' + h((state.round_result && state.round_result.description) || 'Смотри результаты на большом экране.') + '</p></div>'
+    return grifGuide('Раунд окончен! Пора узнать, кто здесь комик.') + '<div class="game-player-wait"><h2>Раунд завершён!</h2><p>' + h((state.round_result && state.round_result.description) || 'Смотри результаты на большом экране.') + '</p></div>'
   }
-  return '<div class="game-player-wait"><h2>Ожидаем следующий раунд</h2><p>Гриф скоро выдаст новое задание.</p></div>'
+  return grifGuide('Передохни. Я уже готовлю следующую порцию хаоса.') + '<div class="game-player-wait"><h2>Ожидаем следующий раунд</h2><p>Гриф скоро выдаст новое задание.</p></div>'
 }
 
 function renderPlayerDraw(snapshot, session, me) {
