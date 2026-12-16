@@ -804,7 +804,7 @@ footer{font-size:10px}
 
 /* KOPAY GAMES v0.4 — lightweight real-time 3D home hero */
 .hero{isolation:isolate}
-.hero-3d{position:absolute;z-index:0;right:4%;top:70px;width:min(47%,620px);height:470px;pointer-events:none;opacity:.96}
+.hero-3d{position:absolute;z-index:0;right:4%;top:70px;width:min(47%,620px);height:470px;pointer-events:auto;opacity:.96}
 .hero-3d canvas{display:block;width:100%;height:100%;outline:0}
 .hero-3d>span{position:absolute;right:5%;bottom:8%;color:#81799c;font-size:9px;font-weight:800;letter-spacing:.22em;text-shadow:0 2px 12px #090912}
 .hero h1,.hero-copy,.hero-actions,.hero-foot,.hero>.eyebrow{z-index:2}
