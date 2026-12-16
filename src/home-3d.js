@@ -184,7 +184,11 @@ export function initHome3D(canvas) {
     pointer.lastX = event.clientX
     pointer.lastY = event.clientY
   }
-  const onPointerEnter = () => triggerReaction('greet', 1.65)
+  const onPointerEnter = event => {
+    pointer.lastX = event.clientX
+    pointer.lastY = event.clientY
+    triggerReaction('greet', 1.65)
+  }
   const onMascotClick = () => triggerReaction('victory', 1.9)
   interactionSurface?.addEventListener('pointermove', onPointerMove, { passive: true })
   interactionSurface?.addEventListener('pointerenter', onPointerEnter)
