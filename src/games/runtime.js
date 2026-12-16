@@ -247,7 +247,7 @@ function funnyGrifGuide(phase, side) {
     waiting: 'Я готов. А вы готовы опозориться красиво?'
   }
   const message = lines[lines[phase] ? phase : 'waiting']
-  return '<aside class="funny-grif-guide funny-grif-' + (side || 'host') + '"><img src="' + import.meta.env.BASE_URL + 'mascots/grif.svg" alt="Гриф" loading="lazy" decoding="async"><div><span>ГРИФ · ВЕДУЩИЙ</span><p>' + h(message) + '</p></div></aside>'
+  return '<aside class="funny-grif-guide funny-grif-' + (side || 'host') + '"><canvas class="grif-scene-canvas" data-grif-scene aria-label="Гриф — 3D-ведущий"></canvas><div><span>ГРИФ · ВЕДУЩИЙ</span><p>' + h(message) + '</p></div></aside>'
 }
 
 function renderFunnyHost(snapshot) {
@@ -455,7 +455,7 @@ function renderTextEntry(entryKey, placeholder, buttonLabel, maxLength, existing
 }
 
 function renderPlayerFunny(snapshot, session, me) {
-  const grifGuide = (message) => '<aside class="funny-grif-guide funny-grif-player"><img src="' + import.meta.env.BASE_URL + 'mascots/grif.svg" alt="Гриф" loading="lazy" decoding="async"><div><span>ГРИФ</span><p>' + h(message) + '</p></div></aside>'
+  const grifGuide = (message) => '<aside class="funny-grif-guide funny-grif-player"><canvas class="grif-scene-canvas" data-grif-scene aria-label="Гриф — 3D-ведущий"></canvas><div><span>ГРИФ</span><p>' + h(message) + '</p></div></aside>'
   const game = snapshot.currentGame
   const state = currentState(snapshot)
   const round = Number(state.round_no || 0)
