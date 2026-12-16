@@ -48,7 +48,7 @@ function mascotAsset(gameKey) {
     'draw-guess': 'vari',
     'bluff-master': 'fint',
     'quiz-chaos': 'bit',
-    'what-would-you-do': 'vari',
+    'what-would-you-do': 'echo',
     'reaction-battle': 'tik'
   })[gameKey] || 'grif'
   return import.meta.env.BASE_URL + 'mascots/' + mascot + '.svg'
@@ -344,7 +344,7 @@ function renderWhatHost(snapshot) {
   if (snapshot.currentGame.phase_key === 'round-results') {
     return '<div class="what-story-card"><span>РАЗБОР ПОЛЁТОВ</span><h2>' + h((state.round_result && state.round_result.answer) || 'Ответ раскрыт') + '</h2><p>' + h((state.round_result && state.round_result.description) || '') + '</p></div>'
   }
-  return '<div class="what-story-card"><span>БУМАЖНЫЙ ТЕАТР</span><h2>Насколько хорошо вы знаете друг друга?</h2><p>Вари готовит первую ситуацию.</p></div>'
+  return '<div class="what-story-card"><span>БУМАЖНЫЙ ТЕАТР</span><h2>Насколько хорошо вы знаете друг друга?</h2><p>Эхо готовит первую ситуацию.</p></div>'
 }
 
 function renderReactionHost(snapshot) {
@@ -601,7 +601,7 @@ function renderPlayerWhat(snapshot, session, me) {
     const result = state.round_result || {}
     return '<div class="game-player-wait"><span>ВЫБОР ГЕРОЯ</span><h2>' + h(result.answer || result.title || 'Выбор раскрыт!') + '</h2><p>' + h(result.description || '') + '</p></div>'
   }
-  return '<div class="game-player-wait"><h2>Вари готовит ситуацию</h2></div>'
+  return '<div class="game-player-wait"><h2>Эхо готовит ситуацию</h2></div>'
 }
 
 function renderPlayerReaction(snapshot, session) {
