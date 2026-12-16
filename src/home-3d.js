@@ -45,16 +45,31 @@ export function initHome3D(canvas) {
 
   // Load the approved Krea GLB asynchronously; the procedural mascot remains as a fallback.
   const modelLoader = new GLTFLoader()
+  let isDisposed = false
   const modelStatus = canvas.parentElement?.querySelector('span')
   if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / 3D LOADING'
   modelLoader.load(
     'https://app-uploads.krea.ai/public/cfcf15e4-55ec-4f8f-aa56-ed1aec53f09a.glb',
     gltf => {
+      if (isDisposed) {
+        gltf.scene.traverse(object => {
+          if (object.geometry) object.geometry.dispose()
+          if (object.material) {
+            const materials = Array.isArray(object.material) ? object.material : [object.material]
+            materials.forEach(material => material.dispose())
+          }
+        })
+        return
+      }
       const model = gltf.scene
       const bounds = new THREE.Box3().setFromObject(model)
       const size = bounds.getSize(new THREE.Vector3())
       const center = bounds.getCenter(new THREE.Vector3())
-      if (!Number.isFinite(size.y) || size.y <= 0) return
+      if (!Number.isFinite(size.y) || size.y <= 0) {
+        canvas.dataset.modelState = 'fallback'
+        if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / 3D FALLBACK'
+        return
+      }
       model.position.sub(center)
       model.scale.setScalar(2.55 / size.y)
       model.traverse(object => {
@@ -72,6 +87,7 @@ export function initHome3D(canvas) {
     },
     undefined,
     () => {
+      if (isDisposed) return
       // Keep the procedural mascot visible if the remote model cannot be loaded.
       generatedModel.visible = false
       mascot.visible = true
@@ -355,7 +371,7 @@ export function initHome3D(canvas) {
   }
   animate()
 
-  document.addEventListener('visibilitychange', () => {
+  const onVisibilityChange = () => {
     if (document.hidden && frame) {
       cancelAnimationFrame(frame)
       frame = 0
@@ -363,9 +379,12 @@ export function initHome3D(canvas) {
       clock.start()
       animate()
     }
-  })
+  }
+  document.addEventListener('visibilitychange', onVisibilityChange)
 
   return () => {
+    isDisposed = true
+    document.removeEventListener('visibilitychange', onVisibilityChange)
     observer.disconnect()
     interactionSurface?.removeEventListener('pointermove', onPointerMove)
     interactionSurface?.removeEventListener('pointerenter', onPointerEnter)
