@@ -64,22 +64,28 @@ export async function getRoomSnapshot(roomId, playerId, isHost = false) {
   let drawWordOptions = []
   let funnyVoteCards = []
 
-  if (match?.status === 'voting') {
-    let votesQuery = supabase.from('match_game_votes')
+  const isVoting = match?.status === 'voting'
+  const isInMatch = match?.status === 'in_progress' || match?.status === 'finished'
+  let votesQuery = null
+  if (isVoting) {
+    votesQuery = supabase.from('match_game_votes')
       .select(isHost ? 'player_id, game_key' : 'game_key')
       .eq('match_id', match.id)
     if (!isHost) votesQuery = votesQuery.eq('player_id', playerId)
-    const votesResult = await votesQuery
-    if (votesResult.error) throw votesResult.error
-    if (isHost) allVotes = votesResult.data || []
-    else myVotes = (votesResult.data || []).map((vote) => vote.game_key)
   }
+  const votesPromise = votesQuery || Promise.resolve({ data: [], error: null })
+  const gamesPromise = isInMatch
+    ? supabase.from('match_games')
+        .select('id, game_key, position, status, settings, phase_key, phase_started_at, phase_duration_seconds, phase_paused_at, paused_remaining_seconds, public_state, started_at, finished_at')
+        .eq('match_id', match.id).order('position', { ascending: true })
+    : Promise.resolve({ data: [], error: null })
+  const [votesResult, gamesResult] = await Promise.all([votesPromise, gamesPromise])
+  if (votesResult.error) throw votesResult.error
+  if (isHost) allVotes = votesResult.data || []
+  else myVotes = (votesResult.data || []).map((vote) => vote.game_key)
+  if (gamesResult.error) throw gamesResult.error
 
-  if (match?.status === 'in_progress' || match?.status === 'finished') {
-    const gamesResult = await supabase.from('match_games')
-      .select('id, game_key, position, status, settings, phase_key, phase_started_at, phase_duration_seconds, phase_paused_at, paused_remaining_seconds, public_state, started_at, finished_at')
-      .eq('match_id', match.id).order('position', { ascending: true })
-    if (gamesResult.error) throw gamesResult.error
+  if (isInMatch) {
     selectedGames = gamesResult.data || []
     currentGame = selectedGames.find((game) => game.position === match.current_game_position) || selectedGames[0] || null
 
