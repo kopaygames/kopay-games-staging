@@ -27,49 +27,91 @@ export function initHome3D(canvas) {
   const root = new THREE.Group()
   scene.add(root)
 
-  const violet = new THREE.MeshStandardMaterial({ color: 0x9b7bff, roughness: 0.32, metalness: 0.18 })
-  const cyan = new THREE.MeshStandardMaterial({ color: 0x42d9e8, roughness: 0.3, metalness: 0.2 })
-  const dark = new THREE.MeshStandardMaterial({ color: 0x211b3c, roughness: 0.5, metalness: 0.12 })
-  const white = new THREE.MeshStandardMaterial({ color: 0xf5f0ff, roughness: 0.25 })
-  const black = new THREE.MeshStandardMaterial({ color: 0x171326, roughness: 0.35 })
+  const robe = new THREE.MeshStandardMaterial({ color: 0x171323, roughness: 0.62 })
+  const hood = new THREE.MeshStandardMaterial({ color: 0x292039, roughness: 0.48 })
+  const purple = new THREE.MeshStandardMaterial({ color: 0x7d35b8, roughness: 0.32, metalness: 0.16 })
+  const trim = new THREE.MeshStandardMaterial({ color: 0xc084fc, roughness: 0.3, metalness: 0.22 })
+  const face = new THREE.MeshStandardMaterial({ color: 0xf3d9b0, roughness: 0.72 })
+  const beak = new THREE.MeshStandardMaterial({ color: 0x5b3b73, roughness: 0.36, metalness: 0.12 })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x7a3d08, emissiveIntensity: 0.28 })
+  const shadow = new THREE.MeshStandardMaterial({ color: 0x211b3c, roughness: 0.6, metalness: 0.12 })
 
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.68, 0.72, 6, 12), violet)
-  body.position.y = -0.55
-  root.add(body)
+  const mascot = new THREE.Group()
+  root.add(mascot)
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.78, 40, 32), cyan)
-  head.position.set(0, 0.72, 0.05)
-  root.add(head)
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.7, 0.85, 8, 18), robe)
+  body.position.set(0, -0.62, 0)
+  mascot.add(body)
 
-  const earGeometry = new THREE.ConeGeometry(0.2, 0.48, 24)
-  ;[-0.48, 0.48].forEach((x, index) => {
-    const ear = new THREE.Mesh(earGeometry, index ? violet : cyan)
-    ear.position.set(x, 1.42, 0)
-    ear.rotation.z = index ? -0.35 : 0.35
-    root.add(ear)
+  const mantle = new THREE.Mesh(new THREE.ConeGeometry(1.02, 1.15, 48, 1, true), hood)
+  mantle.position.set(0, -0.83, -0.02)
+  mantle.rotation.x = Math.PI
+  mascot.add(mantle)
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.88, 48, 36), hood)
+  head.scale.set(1.02, 0.94, 0.82)
+  head.position.set(-0.02, 0.62, 0.03)
+  mascot.add(head)
+
+  const facePatch = new THREE.Mesh(new THREE.SphereGeometry(0.52, 36, 28), face)
+  facePatch.scale.set(0.78, 0.62, 0.34)
+  facePatch.position.set(0.1, 0.49, 0.69)
+  mascot.add(facePatch)
+
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 20), gold)
+  eye.position.set(0.02, 0.73, 0.97)
+  mascot.add(eye)
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.043, 16, 12), shadow)
+  pupil.position.set(0.045, 0.73, 1.06)
+  mascot.add(pupil)
+  const eyeGlow = new THREE.PointLight(0xffbf4b, 0.55, 1.2)
+  eyeGlow.position.set(0.02, 0.75, 1.08)
+  mascot.add(eyeGlow)
+
+  const beakMesh = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.05, 5), beak)
+  beakMesh.rotation.z = -Math.PI / 2
+  beakMesh.rotation.y = Math.PI / 2
+  beakMesh.scale.set(0.78, 1, 0.72)
+  beakMesh.position.set(0.77, 0.35, 0.62)
+  mascot.add(beakMesh)
+
+  const beakLower = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.82, 5), trim)
+  beakLower.rotation.z = -Math.PI / 2
+  beakLower.rotation.y = Math.PI / 2
+  beakLower.scale.set(0.55, 1, 0.6)
+  beakLower.position.set(0.74, 0.12, 0.58)
+  mascot.add(beakLower)
+
+  const crest = new THREE.Group()
+  ;[
+    { x: -0.42, y: 1.43, h: 0.48, r: -0.35 },
+    { x: -0.12, y: 1.55, h: 0.62, r: -0.08 },
+    { x: 0.2, y: 1.48, h: 0.52, r: 0.2 },
+    { x: 0.48, y: 1.36, h: 0.42, r: 0.42 }
+  ].forEach((item, index) => {
+    const feather = new THREE.Mesh(new THREE.ConeGeometry(0.17, item.h, 7), index % 2 ? purple : trim)
+    feather.position.set(item.x, item.y, 0.02)
+    feather.rotation.z = item.r
+    crest.add(feather)
   })
+  mascot.add(crest)
 
-  ;[-0.27, 0.27].forEach(x => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 16), white)
-    eye.position.set(x, 0.82, 0.72)
-    root.add(eye)
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.052, 16, 12), black)
-    pupil.position.set(x, 0.81, 0.81)
-    root.add(pupil)
-  })
-
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 8, 24, Math.PI), black)
-  smile.position.set(0, 0.47, 0.77)
-  smile.rotation.z = Math.PI
-  root.add(smile)
-
-  const armGeometry = new THREE.CapsuleGeometry(0.13, 0.46, 4, 8)
+  const wingGeometry = new THREE.CapsuleGeometry(0.16, 0.56, 5, 10)
   ;[-1, 1].forEach(side => {
-    const arm = new THREE.Mesh(armGeometry, violet)
-    arm.position.set(side * 0.78, -0.42, 0.04)
-    arm.rotation.z = side * -0.7
-    root.add(arm)
+    const wing = new THREE.Mesh(wingGeometry, robe)
+    wing.position.set(side * 0.76, -0.47, 0.02)
+    wing.rotation.z = side * -0.68
+    mascot.add(wing)
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20), purple)
+    cuff.position.set(side * 0.92, -0.76, 0.05)
+    cuff.rotation.y = Math.PI / 2
+    mascot.add(cuff)
   })
+
+  const chestMark = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 32), trim)
+  chestMark.position.set(0, -0.5, 0.66)
+  chestMark.rotation.x = 0.2
+  mascot.add(chestMark)
 
   const platform = new THREE.Mesh(
     new THREE.CylinderGeometry(1.35, 1.55, 0.16, 64),
