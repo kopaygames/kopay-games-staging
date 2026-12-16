@@ -44,6 +44,7 @@ export function initHome3D(canvas) {
   root.add(generatedModel)
 
   // Use the hand-built raven design until the generated GLB is corrected.
+  const modelStatus = canvas.parentElement?.querySelector('span')
   generatedModel.visible = false
   mascot.visible = true
   canvas.dataset.modelState = 'procedural-raven'
