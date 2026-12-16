@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
-const GRIF_MODEL_URL = 'https://app-uploads.krea.ai/public/609fab74-d041-4225-9b89-5ea3c7833ee6.glb'
+const GRIF_MODEL_URL = `${import.meta.env.BASE_URL}grif.glb`
 
 /**
  * Renders the approved KOPAY Grif GLB only.
