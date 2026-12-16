@@ -428,7 +428,7 @@ export function renderGameHost(snapshot) {
   return '<section class="game-shell ' + h(def.theme) + '">' +
     themeHeader(def, snapshot) +
     '<div class="game-host-scene">' + body + '</div>' +
-    '<div class="game-mascot-quote"><span class="game-mascot-avatar mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + mascotImage(game.game_key) + '</span><div><strong>' + h(def.mascot.name) + '</strong><p>' +
+    '<div class="game-mascot-quote"><span class="game-mascot-avatar mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + (game.game_key === 'funny-answers' ? '<canvas class="grif-scene-canvas grif-game-host-canvas" data-grif-scene aria-label="Гриф — ведущий игры"></canvas>' : mascotImage(game.game_key)) + '</span><div><strong>' + h(def.mascot.name) + '</strong><p>' +
     h(def.mascot.line) + '</p></div></div>' +
     renderScoreboard(snapshot) +
     '<div class="game-host-footer">HOST УПРАВЛЯЕТ ЭТАПАМИ · ИГРОКИ УЧАСТВУЮТ С ТЕЛЕФОНОВ</div>' +
