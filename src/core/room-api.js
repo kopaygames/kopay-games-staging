@@ -20,14 +20,14 @@ export async function createRoom(nickname, maxPlayers) {
   return data
 }
 
-export async function joinRoom(code, nickname) {
+export async function joinRoom(code, nickname, avatarId = 'spark') {
   ensureSupabase()
   await signInAsGuest()
 
   const { data, error } = await supabase.rpc('join_room', {
     p_code: code,
     p_nickname: nickname,
-    p_avatar_id: 'spark'
+    p_avatar_id: avatarId
   })
 
   if (error) throw error
