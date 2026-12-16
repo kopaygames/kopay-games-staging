@@ -695,14 +695,16 @@ footer{font-size:10px}
 .mascot-sprite img{transform-origin:50% 78%;animation:mascot-art-breathe 3.2s ease-in-out infinite}
 .mascot-sprite.mascot-funny-answers img{animation:mascot-grif 3.6s ease-in-out infinite}
 .mascot-sprite.mascot-bluff-master img{animation:mascot-fint 3.1s ease-in-out infinite}
-.mascot-sprite.mascot-quiz-chaos img{animation:mascot-bit 2.8s ease-in-out infinite}
-.mascot-sprite.mascot-draw-guess img,.mascot-sprite.mascot-what-would-you-do img{animation:mascot-vari 3.4s ease-in-out infinite}
+ .mascot-sprite.mascot-quiz-chaos img{animation:mascot-bit 2.8s ease-in-out infinite}
+.mascot-sprite.mascot-what-would-you-do img{animation:mascot-echo 3.8s ease-in-out infinite}
+ .mascot-sprite.mascot-draw-guess img{animation:mascot-vari 3.4s ease-in-out infinite}
 .mascot-sprite.mascot-reaction-battle img{animation:mascot-tik 1.8s ease-in-out infinite}
 @keyframes mascot-art-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.015)}}
 @keyframes mascot-grif{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-3deg) translateY(-2px)}65%{transform:rotate(2deg)}}
 @keyframes mascot-fint{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-3px) rotate(3deg)}70%{transform:translateY(-1px) rotate(-2deg)}}
 @keyframes mascot-bit{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @keyframes mascot-vari{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-2deg) translateY(-2px)}75%{transform:rotate(2deg) translateY(-1px)}}
+@keyframes mascot-echo{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-3px) rotate(2deg)}70%{transform:translateY(-1px) rotate(-2deg)}}
 @keyframes mascot-tik{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-3px) rotate(-4deg)}45%{transform:translateY(0) rotate(4deg)}70%{transform:translateY(-2px) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.mascot-sprite img{animation:none!important}}
 
@@ -718,6 +720,7 @@ footer{font-size:10px}
 .game-card.mascot-bluff-master .game-card-mascot img{filter:drop-shadow(0 5px 13px #fb923c77)}
 .game-card.mascot-draw-guess .game-card-mascot img,.game-card.mascot-what-would-you-do .game-card-mascot img{filter:drop-shadow(0 5px 13px #34d39977)}
 .game-card.mascot-reaction-battle .game-card-mascot img{filter:drop-shadow(0 5px 13px #fbbf2477)}
+.game-card.mascot-what-would-you-do .game-card-mascot img{filter:drop-shadow(0 5px 13px #6ee7b777)}
 @keyframes card-mascot-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 @keyframes card-mascot-pop{0%,100%{transform:scale(1) rotate(0)}45%{transform:scale(1.12) rotate(-5deg)}}
 @media(max-width:620px){.game-card.mascot-card{padding-right:94px}.game-card-mascot{right:7px;top:48px;width:88px;height:104px}.game-card-mascot img{max-height:86px}.game-card.mascot-card h3{font-size:19px;min-height:42px}}
