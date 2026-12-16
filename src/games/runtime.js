@@ -51,7 +51,7 @@ function mascotAsset(gameKey) {
     'what-would-you-do': 'vari',
     'reaction-battle': 'tik'
   })[gameKey] || 'grif'
-  return '/mascots/' + mascot + '.svg'
+  return import.meta.env.BASE_URL + 'mascots/' + mascot + '.svg'
 }
 
 function mascotImage(gameKey) {
