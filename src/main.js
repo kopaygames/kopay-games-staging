@@ -24,7 +24,7 @@ const games = [
   { key: 'draw-guess', n: '02', title: 'Нарисуй и угадай', type: 'ТВОРЧЕСТВО', desc: 'Рисуй на телефоне — пусть остальные поймут.', color: 'cyan', icon: '✎', mascot: 'vari', mascotName: 'Вари' },
   { key: 'bluff-master', n: '03', title: 'Блеф-мастер', type: 'ПСИХОЛОГИЯ', desc: 'Найди того, кто врёт. Или обмани всех.', color: 'pink', icon: '◈', mascot: 'fint', mascotName: 'Финт' },
   { key: 'quiz-chaos', n: '04', title: 'Квиз-хаос', type: 'ВИКТОРИНА', desc: 'Знания, скорость и неожиданные повороты.', color: 'orange', icon: '？', mascot: 'bit', mascotName: 'Бип' },
-  { key: 'what-would-you-do', n: '05', title: 'Что бы ты сделал?', type: 'ВЫБОР', desc: 'Узнай, насколько хорошо ты знаешь друзей.', color: 'blue', icon: '⇄', mascot: 'vari', mascotName: 'Вари' },
+  { key: 'what-would-you-do', n: '05', title: 'Что бы ты сделал?', type: 'ВЫБОР', desc: 'Узнай, насколько хорошо ты знаешь друзей.', color: 'blue', icon: '⇄', mascot: 'echo', mascotName: 'Эхо' },
   { key: 'reaction-battle', n: '06', title: 'Битва реакции', type: 'АРКАДА', desc: 'Не моргай. Не торопись. Жми первым.', color: 'gold', icon: 'ϟ', mascot: 'tik', mascotName: 'Тик' }
 ]
 
