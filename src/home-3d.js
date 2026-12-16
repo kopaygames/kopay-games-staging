@@ -43,12 +43,36 @@ export function initHome3D(canvas) {
   generatedModel.visible = false
   root.add(generatedModel)
 
-  // Use the hand-built raven design until the generated GLB is corrected.
-  const modelStatus = canvas.parentElement?.querySelector('span')
+  // Load the approved Grif GLB; keep the local fallback visible until it succeeds.
+  const modelStatus = canvas.parentElement?.querySelector('.grif-card-line, span')
   generatedModel.visible = false
   mascot.visible = true
-  canvas.dataset.modelState = 'procedural-raven'
-  if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / RAVEN'
+  canvas.dataset.modelState = 'loading-grif'
+  if (modelStatus) modelStatus.textContent = 'ГРИФ / ЗАГРУЗКА'
+  const grifModelUrl = 'https://app-uploads.krea.ai/public/609fab74-d041-4225-9b89-5ea3c7833ee6.glb'
+  const gltfLoader = new GLTFLoader()
+  let loadedGrif = null
+  gltfLoader.load(grifModelUrl, (gltf) => {
+    loadedGrif = gltf.scene
+    loadedGrif.updateMatrixWorld(true)
+    const bounds = new THREE.Box3().setFromObject(loadedGrif)
+    const size = bounds.getSize(new THREE.Vector3())
+    const center = bounds.getCenter(new THREE.Vector3())
+    loadedGrif.position.sub(center)
+    const maxDimension = Math.max(size.x, size.y, size.z) || 1
+    const fitScale = 3.25 / maxDimension
+    loadedGrif.scale.setScalar(fitScale)
+    loadedGrif.position.y = -0.12
+    generatedModel.add(loadedGrif)
+    generatedModel.visible = true
+    mascot.visible = false
+    canvas.dataset.modelState = 'approved-glb'
+    if (modelStatus) modelStatus.textContent = 'ГРИФ / 3D'
+  }, undefined, (error) => {
+    canvas.dataset.modelState = 'fallback'
+    if (modelStatus) modelStatus.textContent = 'ГРИФ'
+    console.warn('Grif GLB could not be loaded; using fallback mascot.', error)
+  })
 
 
 
@@ -312,6 +336,7 @@ export function initHome3D(canvas) {
       mascot.rotation.z = Math.sin(time * 0.8) * 0.025 + surprisedPulse * 0.13
       mascot.scale.setScalar(1 + surprisedPulse * 0.055 + Math.max(0, victoryPulse) * 0.035)
       generatedModel.rotation.z = Math.sin(time * 0.8) * 0.018 + surprisedPulse * 0.08
+      if (generatedModel.visible) generatedModel.position.y = -0.12 + Math.abs(Math.sin(time * (reaction === 'victory' || reaction === 'greet' ? 8 : 1.6))) * (reaction === 'victory' || reaction === 'greet' ? 0.34 : 0.045)
       generatedModel.rotation.y += (pointer.x * 0.16 - generatedModel.rotation.y) * 0.025
       generatedModel.scale.setScalar((generatedModel.visible ? 2.55 : 1) / 2.55 * (1 + surprisedPulse * 0.035 + Math.max(0, victoryPulse) * 0.025))
       root.position.y += Math.max(0, victoryPulse) * 0.22
