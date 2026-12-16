@@ -45,6 +45,8 @@ export function initHome3D(canvas) {
 
   // Load the approved Krea GLB asynchronously; the procedural mascot remains as a fallback.
   const modelLoader = new GLTFLoader()
+  const modelStatus = canvas.parentElement?.querySelector('span')
+  if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / 3D LOADING'
   modelLoader.load(
     'https://app-uploads.krea.ai/public/cfcf15e4-55ec-4f8f-aa56-ed1aec53f09a.glb',
     gltf => {
@@ -65,12 +67,16 @@ export function initHome3D(canvas) {
       generatedModel.position.y = -0.18
       generatedModel.visible = true
       mascot.visible = false
+      canvas.dataset.modelState = 'ready'
+      if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / 3D MODEL'
     },
     undefined,
     () => {
       // Keep the procedural mascot visible if the remote model cannot be loaded.
       generatedModel.visible = false
       mascot.visible = true
+      canvas.dataset.modelState = 'fallback'
+      if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / 3D FALLBACK'
     }
   )
 
