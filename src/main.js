@@ -411,9 +411,12 @@ function renderPlayerCards(players, currentPlayerId) {
     const state = player.is_connected
       ? (player.is_ready ? '<span class="player-state ready"><i></i>ГОТОВ</span>' : '<span class="player-state"><i></i>ОЖИДАЕТ</span>')
       : '<span class="player-state offline"><i></i>НЕ В СЕТИ</span>'
-    const initial = Array.from(String(player.nickname || '?').trim())[0] || '?'
+    const avatarFiles = { grif: 'grif', fint: 'fint', bit: 'bit', vari: 'vari', tik: 'tik' }
+    const avatarMarkup = avatarFiles[player.avatar_id]
+      ? '<img src="/mascots/' + avatarFiles[player.avatar_id] + '.svg" alt="" />'
+      : '<span>' + escapeHtml((Array.from(String(player.nickname || '?').trim())[0] || '?').toUpperCase()) + '</span>'
 
-    return '<article class="player-card ' + statusClass + (player.id === currentPlayerId ? ' is-you' : '') + '"><div class="player-avatar">' + escapeHtml(initial.toUpperCase()) + '</div>' +
+    return '<article class="player-card ' + statusClass + (player.id === currentPlayerId ? ' is-you' : '') + '"><div class="player-avatar">' + avatarMarkup + '</div>' +
       '<div class="player-info"><div class="player-name">' + escapeHtml(player.nickname) + '</div>' +
       '<div class="player-flags">' + flags + '</div></div>' + state + '</article>'
   }).join('')
@@ -558,6 +561,16 @@ function renderHostRoom() {
     });
     updateVisibleClock();
     return;
+  }
+
+  if (room.status === 'lobby' && !match && !ageBlocked) {
+    const avatarOptions = [['grif','Гриф'],['fint','Финт'],['bit','Бип'],['vari','Вари'],['tik','Тик']]
+    const currentAvatar = me.avatar_id || 'grif'
+    panel = '<section class="avatar-picker lobby-panel"><div class="eyebrow">ТВОЙ ПЕРСОНАЖ</div><h2>ВЫБЕРИ АВАТАР</h2>' +
+      '<p>Выбери героя, который будет представлять тебя в комнате.</p><div class="avatar-choice-grid">' +
+      avatarOptions.map(function (item) {
+        return '<button type="button" class="avatar-choice' + (currentAvatar === item[0] ? ' selected' : '') + '" data-avatar-id="' + item[0] + '" aria-pressed="' + (currentAvatar === item[0]) + '"><img src="/mascots/' + item[0] + '.svg" alt="" /><span>' + item[1] + '</span></button>'
+      }).join('') + '</div><button class="primary avatar-save" id="save-avatar" disabled>Сохранить персонажа</button></section>' + panel
   }
 
   app.innerHTML =
@@ -713,6 +726,35 @@ function renderPlayerRoom() {
 
   document.querySelector('#home-brand').addEventListener('click', function (event) { event.preventDefault(); handleLeaveRoom() })
   document.querySelector('#leave-room').addEventListener('click', handleLeaveRoom)
+
+  let chosenAvatarId = me.avatar_id || 'grif'
+  document.querySelectorAll('[data-avatar-id]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      chosenAvatarId = button.getAttribute('data-avatar-id')
+      document.querySelectorAll('[data-avatar-id]').forEach(function (item) {
+        const selected = item.getAttribute('data-avatar-id') === chosenAvatarId
+        item.classList.toggle('selected', selected)
+        item.setAttribute('aria-pressed', String(selected))
+      })
+      const saveButton = document.querySelector('#save-avatar')
+      if (saveButton) saveButton.disabled = chosenAvatarId === (me.avatar_id || 'grif')
+    })
+  })
+  const saveAvatarButton = document.querySelector('#save-avatar')
+  if (saveAvatarButton) saveAvatarButton.addEventListener('click', async function () {
+    saveAvatarButton.disabled = true
+    try {
+      await joinRoom(room.code, roomSession.nickname || me.nickname, chosenAvatarId)
+      roomSession.avatarId = chosenAvatarId
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(roomSession))
+      await refreshRoom()
+      renderRoom()
+      showToast('Персонаж обновлён!', 'success')
+    } catch (error) {
+      saveAvatarButton.disabled = false
+      showToast(error.message || 'Не удалось сохранить персонажа.', 'error')
+    }
+  })
 
   const ageGateConfirm = document.querySelector('#age-gate-confirm')
   const ageGateContinue = document.querySelector('#age-gate-continue')
