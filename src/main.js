@@ -411,9 +411,9 @@ function renderPlayerCards(players, currentPlayerId) {
     const state = player.is_connected
       ? (player.is_ready ? '<span class="player-state ready"><i></i>ГОТОВ</span>' : '<span class="player-state"><i></i>ОЖИДАЕТ</span>')
       : '<span class="player-state offline"><i></i>НЕ В СЕТИ</span>'
-    const avatarFiles = { grif: 'grif', fint: 'fint', bit: 'bit', vari: 'vari', tik: 'tik' }
-    const avatarMarkup = avatarFiles[player.avatar_id]
-      ? '<img src="/mascots/' + avatarFiles[player.avatar_id] + '.svg" alt="" />'
+    const avatarId = player.avatar_id || 'girl-01'
+    const avatarMarkup = /^((girl|boy)-0[1-9]|(girl|boy)-10)$/.test(avatarId)
+      ? '<img src="/avatars/' + avatarId + '.svg" alt="" loading="lazy" decoding="async" />'
       : '<span>' + escapeHtml((Array.from(String(player.nickname || '?').trim())[0] || '?').toUpperCase()) + '</span>'
 
     return '<article class="player-card ' + statusClass + (player.id === currentPlayerId ? ' is-you' : '') + '"><div class="player-avatar">' + avatarMarkup + '</div>' +
@@ -563,16 +563,6 @@ function renderHostRoom() {
     return;
   }
 
-  if (room.status === 'lobby' && !match && !ageBlocked) {
-    const avatarOptions = [['grif','Гриф'],['fint','Финт'],['bit','Бип'],['vari','Вари'],['tik','Тик']]
-    const currentAvatar = me.avatar_id || 'grif'
-    panel = '<section class="avatar-picker lobby-panel"><div class="eyebrow">ТВОЙ ПЕРСОНАЖ</div><h2>ВЫБЕРИ АВАТАР</h2>' +
-      '<p>Выбери героя, который будет представлять тебя в комнате.</p><div class="avatar-choice-grid">' +
-      avatarOptions.map(function (item) {
-        return '<button type="button" class="avatar-choice' + (currentAvatar === item[0] ? ' selected' : '') + '" data-avatar-id="' + item[0] + '" aria-pressed="' + (currentAvatar === item[0]) + '"><img src="/mascots/' + item[0] + '.svg" alt="" /><span>' + item[1] + '</span></button>'
-      }).join('') + '</div><button class="primary avatar-save" id="save-avatar" disabled>Сохранить персонажа</button></section>' + panel
-  }
-
   app.innerHTML =
     '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
     '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">ЭКРАН ВЕДУЩЕГО</span></div></header>' +
@@ -706,8 +696,15 @@ function renderPlayerRoom() {
         return '<div class="game-score-row"><span class="game-score-rank">' + (index+1) + '</span><strong>' + escapeHtml(player.nickname) + '</strong><b>' + Number(totals[player.id]||0) + ' MP</b></div>'
       }).join('') + '</div></section>'
   } else {
-    panel = '<section class="lobby-panel"><div class="eyebrow">ПУЛЬТ ИГРОКА</div><h2>' + (me.is_ready ? 'ТЫ ГОТОВ!' : 'ЖДЁМ СТАРТА') + '</h2>' +
-      '<p>Когда все участники будут готовы, ведущий запустит голосование. Игровое место занимает только твой телефон.</p>' +
+    const avatarIds = Array.from({length:10},(_,i)=>'girl-'+String(i+1).padStart(2,'0')).concat(Array.from({length:10},(_,i)=>'boy-'+String(i+1).padStart(2,'0')))
+    const savedAvatar = localStorage.getItem('kopay-games-avatar-v1') || me.avatar_id || 'girl-01'
+    const avatarPicker = '<section class="avatar-picker lobby-panel"><div class="eyebrow">ТВОЙ ПРОФИЛЬ</div><h2>ВЫБЕРИ СВОЙ ОБРАЗ</h2><p>20 персонажей — выбор сохранится на этом устройстве для следующих игровых сессий.</p><div class="avatar-gender-label">ДЕВУШКИ</div><div class="avatar-choice-grid">' +
+      avatarIds.slice(0,10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-pressed="'+(savedAvatar===id)+'"><img src="/avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
+      '</div><div class="avatar-gender-label">ПАРНИ</div><div class="avatar-choice-grid">' +
+      avatarIds.slice(10).map(id=>'<button type="button" class="avatar-choice'+(savedAvatar===id?' selected':'')+'" data-avatar-id="'+id+'" aria-pressed="'+(savedAvatar===id)+'"><img src="/avatars/'+id+'.svg" alt="" loading="lazy" decoding="async" /></button>').join('') +
+      '</div><button class="primary avatar-save" id="save-avatar" disabled>Сохранить образ</button></section>'
+    panel = avatarPicker + '<section class="lobby-panel"><div class="eyebrow">ПУЛЬТ ИГРОКА</div><h2>' + (me.is_ready ? 'ТЫ ГОТОВ!' : 'ЖДЁМ СТАРТА') + '</h2>' +
+      '<p>Когда участники будут готовы, ведущий запустит голосование. Игровое место занимает только твой телефон.</p>' +
       '<div class="lobby-actions"><button class="primary" id="toggle-ready">' + (me.is_ready ? 'Снять готовность' : 'Я ГОТОВ') + '<span>↗</span></button></div>' +
       '<div class="ready-hint">' + (players.length < 2 ? 'Нужны другие игроки.' : connected.length + ' / ' + room.max_players + ' игроков подключены.') + '</div></section>'
   }
@@ -727,7 +724,7 @@ function renderPlayerRoom() {
   document.querySelector('#home-brand').addEventListener('click', function (event) { event.preventDefault(); handleLeaveRoom() })
   document.querySelector('#leave-room').addEventListener('click', handleLeaveRoom)
 
-  let chosenAvatarId = me.avatar_id || 'grif'
+  let chosenAvatarId = localStorage.getItem('kopay-games-avatar-v1') || me.avatar_id || 'girl-01'
   document.querySelectorAll('[data-avatar-id]').forEach(function (button) {
     button.addEventListener('click', function () {
       chosenAvatarId = button.getAttribute('data-avatar-id')
@@ -737,7 +734,7 @@ function renderPlayerRoom() {
         item.setAttribute('aria-pressed', String(selected))
       })
       const saveButton = document.querySelector('#save-avatar')
-      if (saveButton) saveButton.disabled = chosenAvatarId === (me.avatar_id || 'grif')
+      if (saveButton) saveButton.disabled = chosenAvatarId === (localStorage.getItem('kopay-games-avatar-v1') || me.avatar_id || 'girl-01')
     })
   })
   const saveAvatarButton = document.querySelector('#save-avatar')
@@ -746,6 +743,7 @@ function renderPlayerRoom() {
     try {
       await joinRoom(room.code, roomSession.nickname || me.nickname, chosenAvatarId)
       roomSession.avatarId = chosenAvatarId
+      localStorage.setItem('kopay-games-avatar-v1', chosenAvatarId)
       localStorage.setItem(STORAGE_KEY, JSON.stringify(roomSession))
       await refreshRoom()
       renderRoom()
