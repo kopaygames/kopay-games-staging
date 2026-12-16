@@ -923,3 +923,14 @@ footer{font-size:10px}
 .funny-grif-player .grif-scene-canvas{width:64px;height:64px;flex-basis:64px}
 @media(max-width:640px){.game-card-mascot-grif{width:88px;height:100px;right:9px}.funny-grif-guide{gap:9px;padding:9px 11px}.funny-grif-guide .grif-scene-canvas{width:58px;height:58px;flex-basis:58px}.funny-grif-guide p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){}
+
+/* Approved Grif 3D model presentation */
+.game-card-mascot-grif{overflow:visible}
+.game-card-mascot-grif .grif-scene-canvas{width:112px;height:112px;filter:drop-shadow(0 8px 18px #8b5cf688);animation:grif-card-bounce 2.8s ease-in-out infinite}
+.game-card-mascot-grif .grif-card-line{font-weight:800;text-shadow:0 0 12px #8b5cf688}
+.grif-game-host-canvas{width:100%;height:100%;min-width:42px;min-height:42px;border-radius:50%}
+.game-mascot-quote:has(.grif-game-host-canvas) .game-mascot-avatar{width:54px;height:54px;overflow:visible;background:transparent}
+.game-mascot-quote:has(.grif-game-host-canvas){gap:12px}
+.funny-grif-guide .grif-scene-canvas{filter:drop-shadow(0 5px 13px #8b5cf688)}
+@keyframes grif-card-bounce{0%,100%{transform:translateY(0) rotate(-2deg)}35%{transform:translateY(-8px) rotate(2deg)}55%{transform:translateY(-3px) rotate(-1deg)}}
+@media(prefers-reduced-motion:reduce){.game-card-mascot-grif .grif-scene-canvas{animation:none}}
