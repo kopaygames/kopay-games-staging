@@ -812,3 +812,59 @@ footer{font-size:10px}
 @media(max-width:800px){.hero-3d{right:-9%;top:115px;width:62%;height:350px;opacity:.5}.hero h1{ text-shadow:0 4px 35px #090912}}
 @media(max-width:540px){.hero-3d{right:-22%;top:150px;width:78%;height:290px;opacity:.3}.hero-3d>span{display:none}}
 @media(prefers-reduced-motion:reduce){.hero-3d{opacity:.55}}
+
+
+/* V0.4 spatial polish: lightweight depth cues for game selection and live stages. */
+.game-card{
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  box-shadow:0 12px 35px #00000018;
+}
+.game-card:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(118deg,transparent 15%,#ffffff12 48%,transparent 78%);
+  transform:translateX(-35%);
+  transition:opacity .28s ease,transform .55s ease;
+}
+.game-card:hover{
+  transform:perspective(900px) translateY(-7px) rotateX(1.2deg) rotateY(-1.2deg);
+  border-color:#a78bfa66;
+  box-shadow:0 22px 55px #00000055,0 0 0 1px #8b5cf622;
+}
+.game-card:hover:before{opacity:1;transform:translateX(35%)}
+.game-card-mascot{transform:translateZ(24px);transition:transform .35s ease,filter .35s ease}
+.game-card:hover .game-card-mascot{transform:translateZ(34px) translateY(-5px) scale(1.045);filter:drop-shadow(0 12px 18px #0007)}
+.hero-3d{perspective:900px}
+.hero-3d canvas{transform:translateZ(0);will-change:transform}
+.game-host-scene,.game-player-scene{position:relative;isolation:isolate}
+.game-host-scene:before,.game-player-scene:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-12px;
+  pointer-events:none;
+  border-radius:24px;
+  opacity:.72;
+  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--game-accent) 15%,transparent),transparent 66%);
+}
+.game-prompt-card,.game-start-card,.game-finished-card,.quiz-live-board,.what-story-card,.reaction-arena,.game-player-task,.game-player-wait{
+  transform:translateZ(0);
+  transition:box-shadow .25s ease,border-color .25s ease,transform .25s ease;
+}
+.game-prompt-card:hover,.game-start-card:hover,.game-finished-card:hover,.quiz-live-board:hover,.what-story-card:hover,.reaction-arena:hover{
+  box-shadow:0 16px 38px #00000020,0 0 0 1px color-mix(in srgb,var(--game-accent) 18%,transparent);
+  border-color:color-mix(in srgb,var(--game-accent) 42%,var(--game-line));
+}
+@media(hover:none){
+  .game-card:hover{transform:none;box-shadow:0 12px 35px #00000018}
+  .game-card:hover .game-card-mascot{transform:none;filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-card,.game-card:before,.game-card-mascot,.game-prompt-card,.game-start-card,.game-finished-card,.quiz-live-board,.what-story-card,.reaction-arena{transition:none!important}
+  .game-card:hover{transform:none}
+}
