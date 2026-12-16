@@ -43,58 +43,13 @@ export function initHome3D(canvas) {
   generatedModel.visible = false
   root.add(generatedModel)
 
-  // Load the approved Krea GLB asynchronously; the procedural mascot remains as a fallback.
-  const modelLoader = new GLTFLoader()
-  let isDisposed = false
-  const modelStatus = canvas.parentElement?.querySelector('span')
-  if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / 3D LOADING'
-  modelLoader.load(
-    'https://app-uploads.krea.ai/public/cfcf15e4-55ec-4f8f-aa56-ed1aec53f09a.glb',
-    gltf => {
-      if (isDisposed) {
-        gltf.scene.traverse(object => {
-          if (object.geometry) object.geometry.dispose()
-          if (object.material) {
-            const materials = Array.isArray(object.material) ? object.material : [object.material]
-            materials.forEach(material => material.dispose())
-          }
-        })
-        return
-      }
-      const model = gltf.scene
-      const bounds = new THREE.Box3().setFromObject(model)
-      const size = bounds.getSize(new THREE.Vector3())
-      const center = bounds.getCenter(new THREE.Vector3())
-      if (!Number.isFinite(size.y) || size.y <= 0) {
-        canvas.dataset.modelState = 'fallback'
-        if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / 3D FALLBACK'
-        return
-      }
-      model.position.sub(center)
-      model.scale.setScalar(2.55 / size.y)
-      model.traverse(object => {
-        if (object.isMesh) {
-          object.castShadow = true
-          object.receiveShadow = true
-        }
-      })
-      generatedModel.add(model)
-      generatedModel.position.y = -0.18
-      generatedModel.visible = true
-      mascot.visible = false
-      canvas.dataset.modelState = 'ready'
-      if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / 3D MODEL'
-    },
-    undefined,
-    () => {
-      if (isDisposed) return
-      // Keep the procedural mascot visible if the remote model cannot be loaded.
-      generatedModel.visible = false
-      mascot.visible = true
-      canvas.dataset.modelState = 'fallback'
-      if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / 3D FALLBACK'
-    }
-  )
+  // Use the hand-built raven design until the generated GLB is corrected.
+  generatedModel.visible = false
+  mascot.visible = true
+  canvas.dataset.modelState = 'procedural-raven'
+  if (modelStatus) modelStatus.textContent = 'KOPAY WORLD / RAVEN'
+
+
 
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.7, 0.85, 8, 18), robe)
   body.position.set(0, -0.62, 0)
@@ -115,35 +70,43 @@ export function initHome3D(canvas) {
   facePatch.position.set(0.1, 0.49, 0.69)
   mascot.add(facePatch)
 
-  const eyeGroup = new THREE.Group()
-  eyeGroup.position.set(0.02, 0.73, 0.97)
-  mascot.add(eyeGroup)
-  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 20), gold)
-  eyeGroup.add(eye)
-  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.043, 16, 12), shadow)
-  pupil.position.set(0.025, 0, 0.09)
-  eyeGroup.add(pupil)
-  const eyelid = new THREE.Mesh(new THREE.SphereGeometry(0.112, 24, 20), hood)
-  eyelid.scale.set(1.05, 0.12, 0.8)
-  eyelid.position.y = 0.105
-  eyeGroup.add(eyelid)
-  const eyeGlow = new THREE.PointLight(0xffbf4b, 0.55, 1.2)
-  eyeGlow.position.set(0.02, 0.75, 1.08)
-  mascot.add(eyeGlow)
+  // Two clearly separated amber eyes, set symmetrically into the pale facial patch.
+  const eyes = []
+  ;[-1, 1].forEach(side => {
+    const eyeGroup = new THREE.Group()
+    eyeGroup.position.set(side * 0.205, 0.57, 0.94)
+    mascot.add(eyeGroup)
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.095, 24, 20), gold)
+    eye.scale.set(0.92, 1.12, 0.72)
+    eyeGroup.add(eye)
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.043, 16, 12), shadow)
+    pupil.position.set(0, -0.005, 0.065)
+    eyeGroup.add(pupil)
+    const eyelid = new THREE.Mesh(new THREE.SphereGeometry(0.102, 24, 20), hood)
+    eyelid.scale.set(1.05, 0.12, 0.8)
+    eyelid.position.y = 0.095
+    eyeGroup.add(eyelid)
+    eyes.push({ eye, pupil })
+  })
 
-  const beakMesh = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.05, 5), beak)
-  beakMesh.rotation.z = -Math.PI / 2
-  beakMesh.rotation.y = Math.PI / 2
-  beakMesh.scale.set(0.78, 1, 0.72)
-  beakMesh.position.set(0.77, 0.35, 0.62)
-  mascot.add(beakMesh)
+  // A forward-facing hooked raven beak, not a side-pointing cone.
+  const beakUpper = new THREE.Mesh(new THREE.ConeGeometry(0.205, 0.58, 5), beak)
+  beakUpper.rotation.x = Math.PI / 2
+  beakUpper.scale.set(1.0, 1.0, 0.82)
+  beakUpper.position.set(0.02, 0.27, 0.98)
+  mascot.add(beakUpper)
 
-  const beakLower = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.82, 5), trim)
-  beakLower.rotation.z = -Math.PI / 2
-  beakLower.rotation.y = Math.PI / 2
-  beakLower.scale.set(0.55, 1, 0.6)
-  beakLower.position.set(0.74, 0.12, 0.58)
+  const beakTip = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.27, 5), purple)
+  beakTip.rotation.x = Math.PI / 2
+  beakTip.rotation.z = Math.PI
+  beakTip.position.set(0.02, 0.12, 1.16)
+  mascot.add(beakTip)
+
+  const beakLower = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.34, 5), trim)
+  beakLower.rotation.x = -Math.PI / 2
+  beakLower.position.set(0.02, 0.035, 0.99)
   mascot.add(beakLower)
+
 
   const crest = new THREE.Group()
   ;[
@@ -359,8 +322,7 @@ export function initHome3D(canvas) {
       const blink = blinkProgress >= 0 && blinkProgress < 0.18
         ? Math.sin((blinkProgress / 0.18) * Math.PI)
         : 0
-      eye.scale.y = 1 - blink * 0.92
-      pupil.scale.y = 1 - blink * 0.92
+      eyes.forEach(({ eye, pupil }) => { eye.scale.y = 1 - blink * 0.92; pupil.scale.y = 1 - blink * 0.92 })
       root.rotation.y += (pointer.x * 0.18 - root.rotation.y) * 0.025
       root.rotation.x += (-pointer.y * 0.08 - root.rotation.x) * 0.025
       halo.rotation.z = Math.sin(time * 0.35) * 0.16
