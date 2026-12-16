@@ -626,7 +626,7 @@ export function renderGamePlayer(snapshot, session) {
     return '<section class="game-shell ' + h(def.theme) + ' game-player-shell">' +
       themeHeader(def, snapshot) +
       '<div class="game-player-scene"><div class="game-player-wait"><span>ПАУЗА ВЕДУЩЕГО</span><h2>Пауза</h2><p>Ведущий временно остановил раунд. Таймер заморожен. Можно перевести дух.</p></div></div>' +
-      '<div class="game-player-mascot"><span class="mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + mascotEmoji(game.game_key) + '</span><strong>' + h(def.mascot.name) + ':</strong> ' + h(def.mascot.line) + '</div>' +
+      '<div class="game-player-mascot"><span class="mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + mascotImage(game.game_key) + '</span><strong>' + h(def.mascot.name) + ':</strong> ' + h(def.mascot.line) + '</div>' +
       '<div class="game-player-footer">ОЖИДАЕМ ПРОДОЛЖЕНИЯ ОТ HOST</div></section>'
   }
   if (game.status === 'waiting') {
@@ -647,7 +647,7 @@ export function renderGamePlayer(snapshot, session) {
   return '<section class="game-shell ' + h(def.theme) + ' game-player-shell">' +
     themeHeader(def, snapshot) +
     '<div class="game-player-scene">' + body + '</div>' +
-    '<div class="game-player-mascot"><strong>' + h(def.mascot.name) + ':</strong> ' + h(def.mascot.line) + '</div>' +
+    '<div class="game-player-mascot"><span class="mascot-sprite mascot-' + h(game.game_key) + ' mascot-mood-' + mascotMood(game) + '" aria-hidden="true">' + mascotImage(game.game_key) + '</span><div><strong>' + h(def.mascot.name) + ':</strong> ' + h(def.mascot.line) + '</div></div>' +
     '<div class="game-player-footer">ТВОЙ ТЕЛЕФОН — ИГРОВОЙ ПУЛЬТ</div></section>'
 }
 
