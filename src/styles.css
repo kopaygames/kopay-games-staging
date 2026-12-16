@@ -893,3 +893,17 @@ footer{font-size:10px}
   .avatar-choice:hover{transform:translateY(-4px) scale(1.025);box-shadow:0 12px 25px #0005}
 }
 @media(prefers-reduced-motion:reduce){.avatar-choice{transition:none!important}}
+
+
+/* Grif: persistent animated guide across lobby, voting and match transitions. */
+.grif-companion{position:fixed;z-index:30;right:24px;bottom:22px;display:flex;align-items:center;gap:12px;width:min(350px,calc(100vw - 32px));padding:11px 15px 11px 10px;border:1px solid #a78bfa55;border-radius:18px;background:linear-gradient(120deg,#171326f2,#0e0d19f2);box-shadow:0 12px 38px #0008,0 0 28px #8b5cf622;backdrop-filter:blur(16px);pointer-events:none;animation:grif-companion-in .45s cubic-bezier(.2,.8,.2,1) both}
+.grif-companion img{width:62px;height:62px;flex:0 0 62px;object-fit:contain;filter:drop-shadow(0 4px 12px #a855f788);transform-origin:50% 80%;animation:grif-companion-idle 3.2s ease-in-out infinite}
+.grif-companion div{display:grid;gap:5px;min-width:0}
+.grif-companion span{color:#c4b5fd;font-size:8px;font-weight:900;letter-spacing:.18em}
+.grif-companion strong{color:#f3efff;font-size:12px;line-height:1.4;font-weight:650}
+.grif-companion>i{position:absolute;right:12px;top:12px;width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
+.host-immersive .grif-companion{right:22px;bottom:66px}
+@keyframes grif-companion-idle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes grif-companion-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:640px){.grif-companion{right:12px;bottom:12px;width:min(300px,calc(100vw - 24px));padding:8px 12px 8px 8px;gap:9px}.grif-companion img{width:48px;height:48px;flex-basis:48px}.grif-companion strong{font-size:11px}.host-immersive .grif-companion{right:10px;bottom:58px}}
+@media(prefers-reduced-motion:reduce){.grif-companion,.grif-companion img{animation:none!important}}
