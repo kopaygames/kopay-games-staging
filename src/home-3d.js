@@ -58,12 +58,18 @@ export function initHome3D(canvas) {
   facePatch.position.set(0.1, 0.49, 0.69)
   mascot.add(facePatch)
 
+  const eyeGroup = new THREE.Group()
+  eyeGroup.position.set(0.02, 0.73, 0.97)
+  mascot.add(eyeGroup)
   const eye = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 20), gold)
-  eye.position.set(0.02, 0.73, 0.97)
-  mascot.add(eye)
+  eyeGroup.add(eye)
   const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.043, 16, 12), shadow)
-  pupil.position.set(0.045, 0.73, 1.06)
-  mascot.add(pupil)
+  pupil.position.set(0.025, 0, 0.09)
+  eyeGroup.add(pupil)
+  const eyelid = new THREE.Mesh(new THREE.SphereGeometry(0.112, 24, 20), hood)
+  eyelid.scale.set(1.05, 0.12, 0.8)
+  eyelid.position.y = 0.105
+  eyeGroup.add(eyelid)
   const eyeGlow = new THREE.PointLight(0xffbf4b, 0.55, 1.2)
   eyeGlow.position.set(0.02, 0.75, 1.08)
   mascot.add(eyeGlow)
@@ -96,12 +102,14 @@ export function initHome3D(canvas) {
   })
   mascot.add(crest)
 
+  const wings = []
   const wingGeometry = new THREE.CapsuleGeometry(0.16, 0.56, 5, 10)
   ;[-1, 1].forEach(side => {
     const wing = new THREE.Mesh(wingGeometry, robe)
     wing.position.set(side * 0.76, -0.47, 0.02)
     wing.rotation.z = side * -0.68
     mascot.add(wing)
+    wings.push({ mesh: wing, side })
     const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20), purple)
     cuff.position.set(side * 0.92, -0.76, 0.05)
     cuff.rotation.y = Math.PI / 2
@@ -115,14 +123,14 @@ export function initHome3D(canvas) {
 
   const platform = new THREE.Mesh(
     new THREE.CylinderGeometry(1.35, 1.55, 0.16, 64),
-    dark
+    shadow
   )
   platform.position.y = -1.55
   root.add(platform)
 
   const halo = new THREE.Mesh(
     new THREE.TorusGeometry(1.72, 0.018, 8, 100),
-    cyan
+    trim
   )
   halo.rotation.x = Math.PI / 2.35
   halo.position.y = -0.15
@@ -130,7 +138,7 @@ export function initHome3D(canvas) {
 
   const orbit = new THREE.Mesh(
     new THREE.TorusGeometry(2.05, 0.012, 8, 100),
-    violet
+    purple
   )
   orbit.rotation.set(1.05, 0.3, -0.35)
   root.add(orbit)
@@ -179,11 +187,26 @@ export function initHome3D(canvas) {
 
   const clock = new THREE.Clock()
   let frame = 0
+  let blinkStartedAt = -10
   const animate = () => {
     frame = window.requestAnimationFrame(animate)
     const time = clock.getElapsedTime()
     if (!reducedMotion) {
       root.position.y = Math.sin(time * 1.15) * 0.12
+      body.scale.y = 1 + Math.sin(time * 2.1) * 0.012
+      mascot.rotation.z = Math.sin(time * 0.8) * 0.025
+      crest.rotation.z = Math.sin(time * 1.35) * 0.035
+      wings.forEach(({ mesh, side }) => {
+        mesh.rotation.z = side * (-0.68 + Math.sin(time * 1.8 + side) * 0.045)
+      })
+      const blinkCycle = time % 4.7
+      if (blinkCycle > 4.35 && blinkStartedAt < time - 0.2) blinkStartedAt = time
+      const blinkProgress = time - blinkStartedAt
+      const blink = blinkProgress >= 0 && blinkProgress < 0.18
+        ? Math.sin((blinkProgress / 0.18) * Math.PI)
+        : 0
+      eye.scale.y = 1 - blink * 0.92
+      pupil.scale.y = 1 - blink * 0.92
       root.rotation.y += (pointer.x * 0.18 - root.rotation.y) * 0.025
       root.rotation.x += (-pointer.y * 0.08 - root.rotation.x) * 0.025
       halo.rotation.z = Math.sin(time * 0.35) * 0.16
