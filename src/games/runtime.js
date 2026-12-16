@@ -25,6 +25,7 @@ import { getGameDefinition } from './catalog.js'
 const reactionSchedules = new Map()
 const drawHintTimers = new Map()
 const autoProgressLocks = new Set()
+const resultAdvanceTimers = new Map()
 import {
   FUNNY_CATEGORIES,
   DRAW_WORD_META,
@@ -1517,6 +1518,36 @@ export function bindGameRuntime(root, context) {
           autoProgressLocks.delete(autoKey);
           if (context.onToast) context.onToast(error.message || 'Не удалось автоматически перейти к следующему этапу.','error');
         });
+    }
+    if (game && ['round-results','question-reveal'].includes(game.phase_key)) {
+      const resultKey = [game.id,game.phase_key,currentRound(context.snapshot)].join(':');
+      if (!resultAdvanceTimers.has(resultKey) && !autoProgressLocks.has(resultKey)) {
+        const timer = window.setTimeout(async () => {
+          resultAdvanceTimers.delete(resultKey);
+          const fresh = context.onRefresh ? await context.onRefresh() : context.snapshot;
+          const freshGame = fresh && fresh.currentGame;
+          if (!freshGame || freshGame.id !== game.id || !['round-results','question-reveal'].includes(freshGame.phase_key)) return;
+          const next = getHostAction(freshGame,currentState(fresh));
+          if (next && ['start-round','finish-game','start-quiz-tiebreak'].includes(next.action)) {
+            const key = [freshGame.id,freshGame.phase_key,currentRound(fresh)].join(':');
+            if (autoProgressLocks.has(key)) return;
+            autoProgressLocks.add(key);
+            try { await runHostAction(next.action,fresh,context.session,context.onRefresh,context.onToast); }
+            catch (error) {
+              autoProgressLocks.delete(key);
+              if (context.onToast) context.onToast(error.message || 'Не удалось автоматически продолжить мини-игру.','error');
+            }
+          }
+        }, 2200);
+        resultAdvanceTimers.set(resultKey,timer);
+      }
+    } else {
+      for (const [key,timer] of resultAdvanceTimers.entries()) {
+        if (key.startsWith((game && game.id || '') + ':')) {
+          window.clearTimeout(timer);
+          resultAdvanceTimers.delete(key);
+        }
+      }
     }
   }
   root.querySelectorAll('[data-game-action]').forEach((button) => {
