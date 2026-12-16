@@ -1,5 +1,4 @@
 import './styles.css'
-import { initHome3D } from './home-3d.js'
 import { initLanguageSwitcher } from './i18n.js'
 import {
   createRoom,
@@ -93,7 +92,7 @@ function renderHome() {
   const cards = games.map(function (game) {
     return '<article class="game-card ' + game.color + ' mascot-card mascot-' + game.key + '">' +
       '<div class="card-top"><span>' + game.n + ' / ' + game.type + '</span><span class="game-icon">' + game.icon + '</span></div>' +
-      '<div class="game-card-mascot"><img src="' + import.meta.env.BASE_URL + 'mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span></div>' +
+      '<div class="game-card-mascot' + (game.key === \'funny-answers\' ? \' game-card-mascot-grif\' : \'\') + '"><img src="' + import.meta.env.BASE_URL + 'mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span>' + (game.key === 'funny-answers' ? '<small class="grif-card-line">«Ну что, рассмешишь меня?»</small>' : '') + '</div>' +
       '<h3>' + game.title + '</h3><p>' + game.desc + '</p>' +
       '<div class="card-bottom"><span>ЧАСТЬ KOPAY GAMES</span><span>↗</span></div></article>'
   }).join('')
@@ -108,7 +107,7 @@ function renderHome() {
     '<div class="hero-actions"><button class="primary" id="create-room">Стать HOST <span>↗</span></button>' +
     '<button class="secondary" id="join-room">Войти как игрок</button></div>' +
     '<div class="hero-foot"><span>01 ЭКРАН ВЕДУЩЕГО</span><span>02 — 04 ИГРОКА</span><span>6 АВТОРСКИХ ИГР</span></div>' +
-    '<div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-3d" aria-label="Интерактивная 3D-сцена KOPAY GAMES"><canvas id="home-3d"></canvas><span>KOPAY WORLD / 3D PREVIEW</span></div></section>' +
+    '<div class="orb orb-one"></div><div class="orb orb-two"></div></section>' +
     '<section class="games-section"><div class="section-head"><div><div class="eyebrow">МИР ИГР</div><h2>ВЫБИРАЙ СВОЙ <span>ХАОС.</span></h2></div>' +
     '<div class="section-count">01—06 <span>/ ИГР</span></div></div><div class="game-grid">' + cards + '</div></section>' +
     '<section class="rules-book" id="rules"><div class="rules-book-head"><div><div class="eyebrow">ПРАВИЛА ДЛЯ ИГРОКОВ</div><h2>ПРАВИЛА <span>ИГРЫ.</span></h2><p>Открой нужную главу, чтобы узнать цель, порядок раунда и что делать игрокам.</p></div><div class="rules-book-stamp">K / G<br/>ПРАВИЛА<br/>2026</div></div>' +
@@ -131,7 +130,6 @@ function renderHome() {
 
   document.querySelector('#create-room').addEventListener('click', function () { openRoomModal('host') })
   document.querySelector('#join-room').addEventListener('click', function () { openRoomModal('player') })
-  initHome3D(document.querySelector('#home-3d'))
 }
 
 function openRoomModal(mode) {
