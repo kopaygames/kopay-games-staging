@@ -722,3 +722,17 @@ footer{font-size:10px}
 @keyframes card-mascot-pop{0%,100%{transform:scale(1) rotate(0)}45%{transform:scale(1.12) rotate(-5deg)}}
 @media(max-width:620px){.game-card.mascot-card{padding-right:94px}.game-card-mascot{right:7px;top:48px;width:88px;height:104px}.game-card-mascot img{max-height:86px}.game-card.mascot-card h3{font-size:19px;min-height:42px}}
 @media(prefers-reduced-motion:reduce){.game-card-mascot img{animation:none!important}}
+
+/* Player-side mascot companion and phase-driven reactions */
+.game-player-mascot{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 8px;padding:10px 16px;width:fit-content;max-width:min(92%,520px);border:1px solid #a78bfa35;border-radius:18px;background:linear-gradient(120deg,#17132aee,#11101be8);color:#c9c2d8;font-size:13px;line-height:1.45}
+.game-player-mascot .mascot-sprite{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center}
+.game-player-mascot .mascot-sprite img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px #a855f777)}
+.game-player-mascot strong{color:#f2eaff}
+.game-mascot-avatar.mascot-mood-celebrate img,.game-player-mascot .mascot-mood-celebrate img{animation:mascot-celebrate .75s cubic-bezier(.2,.8,.2,1) infinite alternate}
+.game-mascot-avatar.mascot-mood-sneaky img,.game-player-mascot .mascot-mood-sneaky img{animation:mascot-sneaky 2.2s ease-in-out infinite}
+.game-mascot-avatar.mascot-mood-excited img,.game-player-mascot .mascot-mood-excited img{animation:mascot-excited .65s ease-in-out infinite alternate}
+@keyframes mascot-celebrate{from{transform:translateY(0) rotate(-5deg) scale(1)}to{transform:translateY(-9px) rotate(5deg) scale(1.08)}}
+@keyframes mascot-sneaky{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-3px) rotate(-5deg)}75%{transform:translateX(3px) rotate(4deg)}}
+@keyframes mascot-excited{from{transform:translateY(1px) scale(.98)}to{transform:translateY(-5px) scale(1.06)}}
+@media(max-width:620px){.game-player-mascot{font-size:12px;padding:8px 12px}.game-player-mascot .mascot-sprite{width:48px;height:48px;flex-basis:48px}}
+@media(prefers-reduced-motion:reduce){.game-mascot-avatar img,.game-player-mascot img{animation:none!important}}
