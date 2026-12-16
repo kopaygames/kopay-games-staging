@@ -102,6 +102,30 @@ export function initHome3D(canvas) {
   })
   mascot.add(crest)
 
+  // Layered crest feather vanes for a more recognizable silhouette.
+  const featherVanes = []
+  ;[
+    { x: -0.43, y: 1.48, z: 0.13, rz: -0.36, scale: [0.075, 0.25, 0.045] },
+    { x: -0.13, y: 1.60, z: 0.14, rz: -0.08, scale: [0.08, 0.31, 0.05] },
+    { x: 0.19, y: 1.53, z: 0.13, rz: 0.2, scale: [0.075, 0.26, 0.045] },
+    { x: 0.47, y: 1.40, z: 0.12, rz: 0.42, scale: [0.065, 0.21, 0.04] }
+  ].forEach((item, index) => {
+    const vane = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), index % 2 ? purple : trim)
+    vane.position.set(item.x, item.y, item.z)
+    vane.rotation.z = item.rz
+    vane.scale.set(...item.scale)
+    crest.add(vane)
+    featherVanes.push(vane)
+  })
+
+  const hoodRim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.69, 0.045, 10, 48, Math.PI * 1.28),
+    trim
+  )
+  hoodRim.position.set(-0.02, 0.31, 0.56)
+  hoodRim.rotation.z = -0.18
+  mascot.add(hoodRim)
+
   const wings = []
   const wingGeometry = new THREE.CapsuleGeometry(0.16, 0.56, 5, 10)
   ;[-1, 1].forEach(side => {
@@ -110,6 +134,19 @@ export function initHome3D(canvas) {
     wing.rotation.z = side * -0.68
     mascot.add(wing)
     wings.push({ mesh: wing, side })
+
+    // Three overlapping feather plates on each sleeve/wing.
+    for (let featherIndex = 0; featherIndex < 3; featherIndex += 1) {
+      const feather = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 16, 12),
+        featherIndex === 1 ? hood : purple
+      )
+      feather.position.set(side * (0.78 + featherIndex * 0.055), -0.42 - featherIndex * 0.16, 0.13 + featherIndex * 0.015)
+      feather.rotation.z = side * (-0.62 - featherIndex * 0.12)
+      feather.scale.set(0.12, 0.28, 0.055)
+      wing.add(feather)
+    }
+
     const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20), purple)
     cuff.position.set(side * 0.92, -0.76, 0.05)
     cuff.rotation.y = Math.PI / 2
@@ -120,6 +157,19 @@ export function initHome3D(canvas) {
   chestMark.position.set(0, -0.5, 0.66)
   chestMark.rotation.x = 0.2
   mascot.add(chestMark)
+
+  // Subtle robe seams and front clasp details.
+  const robeSeam = new THREE.Mesh(
+    new THREE.TorusGeometry(0.34, 0.018, 6, 40, Math.PI * 0.8),
+    purple
+  )
+  robeSeam.position.set(0, -0.94, 0.43)
+  robeSeam.rotation.x = 0.16
+  mascot.add(robeSeam)
+
+  const clasp = new THREE.Mesh(new THREE.OctahedronGeometry(0.105, 1), gold)
+  clasp.position.set(0, -0.64, 0.67)
+  mascot.add(clasp)
 
   const platform = new THREE.Mesh(
     new THREE.CylinderGeometry(1.35, 1.55, 0.16, 64),
@@ -242,6 +292,7 @@ export function initHome3D(canvas) {
       mascot.scale.setScalar(1 + surprisedPulse * 0.055 + Math.max(0, victoryPulse) * 0.035)
       root.position.y += Math.max(0, victoryPulse) * 0.22
       crest.rotation.z = Math.sin(time * 1.35) * 0.035 + surprisedPulse * 0.12
+      featherVanes.forEach((vane, index) => { vane.rotation.z += Math.sin(time * 1.6 + index) * 0.0008 })
       const blinkCycle = time % 4.7
       if (blinkCycle > 4.35 && blinkStartedAt < time - 0.2) blinkStartedAt = time
       const blinkProgress = time - blinkStartedAt
