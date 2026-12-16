@@ -17,6 +17,7 @@ import {
   hostSetRoomGameOptions
 } from './core/room-api.js'
 import { signInAsGuest } from './lib/supabase.js'
+import { initHome3D } from './home-3d.js'
 import { renderGameHost, renderGamePlayer, bindGameRuntime, runHostGameAction } from './games/runtime.js'
 
 const games = [
@@ -88,11 +89,29 @@ function showToast(message, type) {
   window.setTimeout(function () { toast.remove() }, 4200)
 }
 
+const grifSceneDisposers = new Map()
+function mountGrifScenes(root) {
+  if (!root) return
+  const canvases = new Set(root.querySelectorAll('canvas[data-grif-scene]'))
+  for (const [canvas, dispose] of grifSceneDisposers) {
+    if (!canvases.has(canvas)) {
+      dispose?.()
+      grifSceneDisposers.delete(canvas)
+    }
+  }
+  for (const canvas of canvases) {
+    if (!grifSceneDisposers.has(canvas)) {
+      const dispose = initHome3D(canvas)
+      grifSceneDisposers.set(canvas, typeof dispose === 'function' ? dispose : () => {})
+    }
+  }
+}
+
 function renderHome() {
   const cards = games.map(function (game) {
     return '<article class="game-card ' + game.color + ' mascot-card mascot-' + game.key + '">' +
       '<div class="card-top"><span>' + game.n + ' / ' + game.type + '</span><span class="game-icon">' + game.icon + '</span></div>' +
-      '<div class="game-card-mascot' + (game.key === "funny-answers" ? " game-card-mascot-grif" : "") + '"><img src="' + import.meta.env.BASE_URL + 'mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span>' + (game.key === 'funny-answers' ? '<small class="grif-card-line">«Ну что, рассмешишь меня?»</small>' : '') + '</div>' +
+      '<div class="game-card-mascot' + (game.key === 'funny-answers' ? ' game-card-mascot-grif' : '') + '">' + (game.key === 'funny-answers' ? '<canvas class="grif-scene-canvas" data-grif-scene aria-label="Гриф — 3D-ведущий игры"></canvas><small class="grif-card-line">«Ну что, рассмешишь меня?»</small>' : '<img src="' + import.meta.env.BASE_URL + 'mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span>') + '</div>' +
       '<h3>' + game.title + '</h3><p>' + game.desc + '</p>' +
       '<div class="card-bottom"><span>ЧАСТЬ KOPAY GAMES</span><span>↗</span></div></article>'
   }).join('')
@@ -130,6 +149,7 @@ function renderHome() {
 
   document.querySelector('#create-room').addEventListener('click', function () { openRoomModal('host') })
   document.querySelector('#join-room').addEventListener('click', function () { openRoomModal('player') })
+  mountGrifScenes(app)
 }
 
 function openRoomModal(mode) {
@@ -415,6 +435,7 @@ function renderRoom() {
   if (!roomSnapshot || !roomSession) return
   if (roomSession.role === 'host') renderHostRoom()
   else renderPlayerRoom()
+  mountGrifScenes(app)
 }
 
 function renderPlayerCards(players, currentPlayerId) {
