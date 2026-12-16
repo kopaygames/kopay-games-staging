@@ -736,3 +736,33 @@ footer{font-size:10px}
 @keyframes mascot-excited{from{transform:translateY(1px) scale(.98)}to{transform:translateY(-5px) scale(1.06)}}
 @media(max-width:620px){.game-player-mascot{font-size:12px;padding:8px 12px}.game-player-mascot .mascot-sprite{width:48px;height:48px;flex-basis:48px}}
 @media(prefers-reduced-motion:reduce){.game-mascot-avatar img,.game-player-mascot img{animation:none!important}}
+
+
+/* Lobby polish: clearer player identity and live readiness */
+.player-card{position:relative;overflow:hidden;border-radius:13px;min-height:66px;padding:13px 15px;background:linear-gradient(110deg,#ffffff0a,#ffffff04);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.player-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#71627f;opacity:.65}
+.player-card.ready{border-color:#34d39935;background:linear-gradient(110deg,#34d39912,#ffffff04)}
+.player-card.ready:before{background:#34d399}
+.player-card.offline{opacity:.68}
+.player-card.offline:before{background:#fb7185}
+.player-card.is-you{border-color:#22d3ee55;box-shadow:inset 0 0 22px #22d3ee08}
+.player-card.is-you:before{background:#22d3ee}
+.player-avatar{width:42px;height:42px;border-radius:12px;font-size:17px;background:linear-gradient(145deg,#49316d,#211b35);box-shadow:0 5px 18px #0004}
+.player-card.ready .player-avatar{background:linear-gradient(145deg,#155b50,#203b3a);border-color:#34d39966;color:#c5ffeb}
+.player-card.is-you .player-avatar{background:linear-gradient(145deg,#15536a,#25244a);border-color:#22d3ee88;color:#d4f8ff}
+.player-name{font-size:14px;letter-spacing:-.02em}
+.player-state{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:#ffffff08;font-size:8px;font-weight:800}
+.player-state i{width:6px;height:6px;border-radius:50%;background:#a39bad;box-shadow:0 0 8px currentColor}
+.player-state.ready{background:#34d39913;color:#6ee7b7}
+.player-state.ready i{background:#34d399}
+.player-state.offline{background:#fb718513;color:#fda4af}
+.player-state.offline i{background:#fb7185}
+.player-card:not(.offline):not(.ready) .player-state i{background:#a78bfa}
+.host-room-code,.room-code-panel{border-radius:18px}
+.host-room-code{position:relative;overflow:hidden}
+.host-room-code:after,.room-code-panel:after{content:"";position:absolute;inset:auto -12% -90% 35%;height:180%;background:radial-gradient(ellipse,#a78bfa12,transparent 65%);pointer-events:none}
+.host-room-code>*,.room-code-panel>*{position:relative;z-index:1}
+.copy-code{border-radius:10px}
+@media(hover:hover){.player-card:hover{transform:translateY(-2px);border-color:#a78bfa55;background:#ffffff0c}}
+@media(max-width:600px){.player-card{min-height:62px;padding:11px 12px}.player-avatar{width:38px;height:38px;border-radius:11px}.player-state{font-size:7px;padding:5px 6px}.room-code-panel,.host-room-code{border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.player-card{transition:none}}
