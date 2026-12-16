@@ -92,7 +92,7 @@ function renderHome() {
   const cards = games.map(function (game) {
     return '<article class="game-card ' + game.color + ' mascot-card mascot-' + game.key + '">' +
       '<div class="card-top"><span>' + game.n + ' / ' + game.type + '</span><span class="game-icon">' + game.icon + '</span></div>' +
-      '<div class="game-card-mascot' + (game.key === \'funny-answers\' ? \' game-card-mascot-grif\' : \'\') + '"><img src="' + import.meta.env.BASE_URL + 'mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span>' + (game.key === 'funny-answers' ? '<small class="grif-card-line">«Ну что, рассмешишь меня?»</small>' : '') + '</div>' +
+      '<div class="game-card-mascot' + (game.key === "funny-answers" ? " game-card-mascot-grif" : "") + '"><img src="' + import.meta.env.BASE_URL + 'mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span>' + (game.key === 'funny-answers' ? '<small class="grif-card-line">«Ну что, рассмешишь меня?»</small>' : '') + '</div>' +
       '<h3>' + game.title + '</h3><p>' + game.desc + '</p>' +
       '<div class="card-bottom"><span>ЧАСТЬ KOPAY GAMES</span><span>↗</span></div></article>'
   }).join('')
