@@ -165,13 +165,42 @@ export function initHome3D(canvas) {
   scene.add(fillLight)
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const pointer = { x: 0, y: 0 }
+  const pointer = { x: 0, y: 0, lastX: 0, lastY: 0 }
+  let reaction = 'idle'
+  let reactionStartedAt = 0
+  let reactionDuration = 0
+  const triggerReaction = (name, duration) => {
+    reaction = name
+    reactionStartedAt = clock.getElapsedTime()
+    reactionDuration = duration
+  }
+  const interactionSurface = canvas.parentElement
   const onPointerMove = event => {
     const bounds = canvas.getBoundingClientRect()
     pointer.x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2
     pointer.y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2
+    const speed = Math.hypot(event.clientX - pointer.lastX, event.clientY - pointer.lastY)
+    if (speed > 95 && reaction === 'idle') triggerReaction('surprised', 0.85)
+    pointer.lastX = event.clientX
+    pointer.lastY = event.clientY
   }
-  canvas.parentElement?.addEventListener('pointermove', onPointerMove, { passive: true })
+  const onPointerEnter = () => triggerReaction('greet', 1.65)
+  const onMascotClick = () => triggerReaction('victory', 1.9)
+  interactionSurface?.addEventListener('pointermove', onPointerMove, { passive: true })
+  interactionSurface?.addEventListener('pointerenter', onPointerEnter)
+  canvas.addEventListener('click', onMascotClick)
+  canvas.setAttribute('role', 'button')
+  canvas.setAttribute('tabindex', '0')
+  canvas.setAttribute('aria-label', 'Гриф. Нажмите, чтобы увидеть праздничную анимацию.')
+  canvas.style.pointerEvents = 'auto'
+  canvas.style.cursor = 'pointer'
+  const onKeyDown = event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      triggerReaction('victory', 1.9)
+    }
+  }
+  canvas.addEventListener('keydown', onKeyDown)
 
   const resize = () => {
     const width = Math.max(1, canvas.clientWidth)
@@ -194,11 +223,21 @@ export function initHome3D(canvas) {
     if (!reducedMotion) {
       root.position.y = Math.sin(time * 1.15) * 0.12
       body.scale.y = 1 + Math.sin(time * 2.1) * 0.012
-      mascot.rotation.z = Math.sin(time * 0.8) * 0.025
-      crest.rotation.z = Math.sin(time * 1.35) * 0.035
+      const reactionTime = time - reactionStartedAt
+      if (reaction !== 'idle' && reactionTime > reactionDuration) reaction = 'idle'
+      const greetPulse = reaction === 'greet' ? Math.sin(reactionTime * 10) * Math.max(0, 1 - reactionTime / reactionDuration) : 0
+      const victoryPulse = reaction === 'victory' ? Math.sin(reactionTime * 13) * Math.max(0, 1 - reactionTime / reactionDuration) : 0
+      const surprisedPulse = reaction === 'surprised' ? Math.sin((reactionTime / reactionDuration) * Math.PI) : 0
       wings.forEach(({ mesh, side }) => {
-        mesh.rotation.z = side * (-0.68 + Math.sin(time * 1.8 + side) * 0.045)
+        const idleWing = Math.sin(time * 1.8 + side) * 0.045
+        const wave = side === 1 ? greetPulse * 0.62 : greetPulse * 0.12
+        const cheer = victoryPulse * 0.5
+        mesh.rotation.z = side * (-0.68 + idleWing + wave + cheer)
       })
+      mascot.rotation.z = Math.sin(time * 0.8) * 0.025 + surprisedPulse * 0.13
+      mascot.scale.setScalar(1 + surprisedPulse * 0.055 + Math.max(0, victoryPulse) * 0.035)
+      root.position.y += Math.max(0, victoryPulse) * 0.22
+      crest.rotation.z = Math.sin(time * 1.35) * 0.035 + surprisedPulse * 0.12
       const blinkCycle = time % 4.7
       if (blinkCycle > 4.35 && blinkStartedAt < time - 0.2) blinkStartedAt = time
       const blinkProgress = time - blinkStartedAt
@@ -229,7 +268,10 @@ export function initHome3D(canvas) {
 
   return () => {
     observer.disconnect()
-    canvas.parentElement?.removeEventListener('pointermove', onPointerMove)
+    interactionSurface?.removeEventListener('pointermove', onPointerMove)
+    interactionSurface?.removeEventListener('pointerenter', onPointerEnter)
+    canvas.removeEventListener('click', onMascotClick)
+    canvas.removeEventListener('keydown', onKeyDown)
     if (frame) cancelAnimationFrame(frame)
     renderer.dispose()
     scene.traverse(object => {
