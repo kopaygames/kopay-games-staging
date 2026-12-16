@@ -20,14 +20,15 @@ export async function createRoom(nickname, maxPlayers) {
   return data
 }
 
-export async function joinRoom(code, nickname, avatarId = 'spark') {
+export async function joinRoom(code, nickname, avatarId = null) {
   ensureSupabase()
   await signInAsGuest()
+  const savedAvatar = avatarId || (typeof localStorage !== 'undefined' && localStorage.getItem('kopay-games-avatar-v1')) || 'girl-01'
 
   const { data, error } = await supabase.rpc('join_room', {
     p_code: code,
     p_nickname: nickname,
-    p_avatar_id: avatarId
+    p_avatar_id: savedAvatar
   })
 
   if (error) throw error
