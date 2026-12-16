@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 /**
  * Lightweight procedural 3D mascot prototype for the KOPAY home screen.
@@ -38,6 +39,40 @@ export function initHome3D(canvas) {
 
   const mascot = new THREE.Group()
   root.add(mascot)
+  const generatedModel = new THREE.Group()
+  generatedModel.visible = false
+  root.add(generatedModel)
+
+  // Load the approved Krea GLB asynchronously; the procedural mascot remains as a fallback.
+  const modelLoader = new GLTFLoader()
+  modelLoader.load(
+    'https://app-uploads.krea.ai/public/cfcf15e4-55ec-4f8f-aa56-ed1aec53f09a.glb',
+    gltf => {
+      const model = gltf.scene
+      const bounds = new THREE.Box3().setFromObject(model)
+      const size = bounds.getSize(new THREE.Vector3())
+      const center = bounds.getCenter(new THREE.Vector3())
+      if (!Number.isFinite(size.y) || size.y <= 0) return
+      model.position.sub(center)
+      model.scale.setScalar(2.55 / size.y)
+      model.traverse(object => {
+        if (object.isMesh) {
+          object.castShadow = true
+          object.receiveShadow = true
+        }
+      })
+      generatedModel.add(model)
+      generatedModel.position.y = -0.18
+      generatedModel.visible = true
+      mascot.visible = false
+    },
+    undefined,
+    () => {
+      // Keep the procedural mascot visible if the remote model cannot be loaded.
+      generatedModel.visible = false
+      mascot.visible = true
+    }
+  )
 
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.7, 0.85, 8, 18), robe)
   body.position.set(0, -0.62, 0)
@@ -290,6 +325,9 @@ export function initHome3D(canvas) {
       })
       mascot.rotation.z = Math.sin(time * 0.8) * 0.025 + surprisedPulse * 0.13
       mascot.scale.setScalar(1 + surprisedPulse * 0.055 + Math.max(0, victoryPulse) * 0.035)
+      generatedModel.rotation.z = Math.sin(time * 0.8) * 0.018 + surprisedPulse * 0.08
+      generatedModel.rotation.y += (pointer.x * 0.16 - generatedModel.rotation.y) * 0.025
+      generatedModel.scale.setScalar((generatedModel.visible ? 2.55 : 1) / 2.55 * (1 + surprisedPulse * 0.035 + Math.max(0, victoryPulse) * 0.025))
       root.position.y += Math.max(0, victoryPulse) * 0.22
       crest.rotation.z = Math.sin(time * 1.35) * 0.035 + surprisedPulse * 0.12
       featherVanes.forEach((vane, index) => { vane.rotation.z += Math.sin(time * 1.6 + index) * 0.0008 })
