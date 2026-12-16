@@ -100,7 +100,7 @@ function renderHome() {
 
   app.innerHTML =
     '<div class="noise"></div>' +
-    '<header class="topbar"><a class="brand" href="#" aria-label="KOPAY GAMES"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
+    '<header class="topbar"><a class="brand" href="#" aria-label="KOPAY GAMES"><img class="brand-mark" src="/kopay-games/brand/kopay-symbol.svg" alt="" aria-hidden="true"><span>KOPAY <i>GAMES</i></span></a>' +
     '<div class="top-meta"><span class="live-dot"></span> ПЛАТФОРМА ДЛЯ ВЕЧЕРИНОК <span class="version">V0.3</span></div></header>' +
     '<main><section class="hero"><div class="eyebrow"><span></span> ТВОЙ ИГРОВОЙ ВЕЧЕР НАЧИНАЕТСЯ ЗДЕСЬ</div>' +
     '<h1>ИГРАЙ<br/><span>ВМЕСТЕ.</span></h1>' +
@@ -543,7 +543,7 @@ function renderHostRoom() {
   const immersiveGame = match && match.status === 'in_progress' && roomSnapshot.currentGame;
   if (immersiveGame) {
     app.innerHTML = '<main class="host-immersive ' + escapeHtml(roomSnapshot.currentGame.game_key) + '">' +
-      '<div class="host-game-hud"><div class="host-game-brand"><span class="brand-mark">K</span><strong>KOPAY GAMES</strong><small>· ' + escapeHtml(room.code) + '</small></div>' +
+      '<div class="host-game-hud"><div class="host-game-brand"><img class="brand-mark" src="/kopay-games/brand/kopay-symbol.svg" alt="" aria-hidden="true"><strong>KOPAY GAMES</strong><small>· ' + escapeHtml(room.code) + '</small></div>' +
       '<div class="host-game-players">' + connected.map(function(player,index) { return '<span class="host-game-player"><i>' + (index+1) + '</i>' + escapeHtml(player.nickname) + '</span>'; }).join('') + '</div>' +
       '<div class="host-game-actions"><button class="host-fullscreen-button" id="toggle-host-fullscreen">⛶ Во весь экран</button><button class="host-close-button" id="close-room">Закрыть</button></div></div>' +
       '<div class="host-immersive-stage">' + stagePanel + '</div>' +
@@ -566,7 +566,7 @@ function renderHostRoom() {
   }
 
   app.innerHTML =
-    '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
+    '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><img class="brand-mark" src="/kopay-games/brand/kopay-symbol.svg" alt="" aria-hidden="true"><span>KOPAY <i>GAMES</i></span></a>' +
     '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">ЭКРАН ВЕДУЩЕГО</span></div></header>' +
     '<main class="host-main"><div class="host-heading"><div><div class="eyebrow">БОЛЬШОЙ ЭКРАН · РЕЖИМ ВЕДУЩЕГО</div><h1>ИГРАЙТЕ. <span>Я ВЕДУ.</span></h1></div>' +
     '<button class="text-button" id="close-room">ЗАКРЫТЬ КОМНАТУ</button></div>' +
@@ -712,7 +712,7 @@ function renderPlayerRoom() {
   }
 
   app.innerHTML =
-    '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><span class="brand-mark">K</span><span>KOPAY <i>GAMES</i></span></a>' +
+    '<div class="noise"></div><header class="topbar"><a class="brand" href="#" id="home-brand"><img class="brand-mark" src="/kopay-games/brand/kopay-symbol.svg" alt="" aria-hidden="true"><span>KOPAY <i>GAMES</i></span></a>' +
     '<div class="top-meta"><span class="live-dot"></span><span class="connection-state">ПОДКЛЮЧЕНИЕ...</span><span class="version">ИГРОК</span></div></header>' +
     '<main class="room-main player-main"><div class="room-heading"><div><div class="eyebrow">ТВОЙ ИГРОВОЙ ПУЛЬТ</div><h1>ТВОЯ <span>КОМАНДА.</span></h1></div>' +
     '<button class="text-button" id="leave-room">ВЫЙТИ</button></div>' +
