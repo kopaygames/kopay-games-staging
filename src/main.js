@@ -20,12 +20,12 @@ import { signInAsGuest } from './lib/supabase.js'
 import { renderGameHost, renderGamePlayer, bindGameRuntime, runHostGameAction } from './games/runtime.js'
 
 const games = [
-  { key: 'funny-answers', n: '01', title: 'Смешные ответы', type: 'КОМЕДИЯ', desc: 'Придумай самый неожиданный ответ.', color: 'violet', icon: '✳' },
-  { key: 'draw-guess', n: '02', title: 'Нарисуй и угадай', type: 'ТВОРЧЕСТВО', desc: 'Рисуй на телефоне — пусть остальные поймут.', color: 'cyan', icon: '✎' },
-  { key: 'bluff-master', n: '03', title: 'Блеф-мастер', type: 'ПСИХОЛОГИЯ', desc: 'Найди того, кто врёт. Или обмани всех.', color: 'pink', icon: '◈' },
-  { key: 'quiz-chaos', n: '04', title: 'Квиз-хаос', type: 'ВИКТОРИНА', desc: 'Знания, скорость и неожиданные повороты.', color: 'orange', icon: '？' },
-  { key: 'what-would-you-do', n: '05', title: 'Что бы ты сделал?', type: 'ВЫБОР', desc: 'Узнай, насколько хорошо ты знаешь друзей.', color: 'blue', icon: '⇄' },
-  { key: 'reaction-battle', n: '06', title: 'Битва реакции', type: 'АРКАДА', desc: 'Не моргай. Не торопись. Жми первым.', color: 'gold', icon: 'ϟ' }
+  { key: 'funny-answers', n: '01', title: 'Смешные ответы', type: 'КОМЕДИЯ', desc: 'Придумай самый неожиданный ответ.', color: 'violet', icon: '✳', mascot: 'grif', mascotName: 'Гриф' },
+  { key: 'draw-guess', n: '02', title: 'Нарисуй и угадай', type: 'ТВОРЧЕСТВО', desc: 'Рисуй на телефоне — пусть остальные поймут.', color: 'cyan', icon: '✎', mascot: 'vari', mascotName: 'Вари' },
+  { key: 'bluff-master', n: '03', title: 'Блеф-мастер', type: 'ПСИХОЛОГИЯ', desc: 'Найди того, кто врёт. Или обмани всех.', color: 'pink', icon: '◈', mascot: 'fint', mascotName: 'Финт' },
+  { key: 'quiz-chaos', n: '04', title: 'Квиз-хаос', type: 'ВИКТОРИНА', desc: 'Знания, скорость и неожиданные повороты.', color: 'orange', icon: '？', mascot: 'bit', mascotName: 'Бип' },
+  { key: 'what-would-you-do', n: '05', title: 'Что бы ты сделал?', type: 'ВЫБОР', desc: 'Узнай, насколько хорошо ты знаешь друзей.', color: 'blue', icon: '⇄', mascot: 'vari', mascotName: 'Вари' },
+  { key: 'reaction-battle', n: '06', title: 'Битва реакции', type: 'АРКАДА', desc: 'Не моргай. Не торопись. Жми первым.', color: 'gold', icon: 'ϟ', mascot: 'tik', mascotName: 'Тик' }
 ]
 
 const DEFAULT_SETTINGS = {
@@ -90,8 +90,9 @@ function showToast(message, type) {
 
 function renderHome() {
   const cards = games.map(function (game) {
-    return '<article class="game-card ' + game.color + '">' +
+    return '<article class="game-card ' + game.color + ' mascot-card mascot-' + game.key + '">' +
       '<div class="card-top"><span>' + game.n + ' / ' + game.type + '</span><span class="game-icon">' + game.icon + '</span></div>' +
+      '<div class="game-card-mascot"><img src="/mascots/' + game.mascot + '.svg" alt="' + game.mascotName + '" loading="lazy" decoding="async"><span>' + game.mascotName + '</span></div>' +
       '<h3>' + game.title + '</h3><p>' + game.desc + '</p>' +
       '<div class="card-bottom"><span>ЧАСТЬ KOPAY GAMES</span><span>↗</span></div></article>'
   }).join('')
